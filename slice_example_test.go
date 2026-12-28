@@ -93,6 +93,13 @@ func ExampleFilterFalse() {
 	// 5
 }
 
+func ExampleWithout() {
+	input := []string{"red", "blue", "red", "green", "blue"}
+	fmt.Println(hi.Without(input, "red", "green"))
+	// Output:
+	// [blue blue]
+}
+
 func ExampleGroupBy() {
 	input := []int{1, 2, 3, 4, 5}
 	output := hi.GroupBy(input, func(_, v int) int {

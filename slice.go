@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/shogo82148/hi/optional"
+	"github.com/shogo82148/hi/sets"
 	"github.com/shogo82148/hi/tuple"
 )
 
@@ -49,6 +50,15 @@ func FilterFalse[S ~[]T, T any](a S, filter func(int, T) bool) S {
 		}
 	}
 	return ret
+}
+
+// Without returns a new slice with all occurrences of values removed from a.
+// It preserves the order and duplicates of the remaining elements.
+func Without[S ~[]T, T comparable](a S, values ...T) S {
+	excluded := sets.New(values...)
+	return FilterFalse(a, func(_ int, v T) bool {
+		return excluded.Contains(v)
+	})
 }
 
 // GroupBy returns a map of slices, where each slice contains elements of a grouped by the result of f.
