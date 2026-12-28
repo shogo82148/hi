@@ -2,10 +2,37 @@ package hi
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/shogo82148/hi/tuple"
 )
+
+func TestWithout(t *testing.T) {
+	type numbers []int
+	original := numbers{2, 1, 3, 2, 4, 3}
+	for _, tt := range []struct {
+		values []int
+		want   numbers
+	}{
+		{[]int{1, 2, 2}, numbers{3, 4, 3}},
+		{[]int{1, 2, 3, 4}, numbers{}},
+		{[]int{5}, original},
+		{nil, original},
+	} {
+		input := slices.Clone(original)
+		got := Without(input, tt.values...)
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Without(%v, %v) = %v, want %v", input, tt.values, got, tt.want)
+		}
+		if len(got) > 0 {
+			got[0] = -1
+		}
+		if !slices.Equal(input, original) {
+			t.Errorf("Without(%v, %v) changed the input to %v", original, tt.values, input)
+		}
+	}
+}
 
 func TestMax(t *testing.T) {
 	tests := []struct {
