@@ -356,6 +356,14 @@ func ExampleHead() {
 	// false
 }
 
+func ExampleIndexOf() {
+	fmt.Println(hi.IndexOf([]int{1, 2, 1, 2}, 2))
+	fmt.Println(hi.IndexOf([]int{1, 2, 1, 2}, 3))
+	// Output:
+	// 1
+	// -1
+}
+
 func ExampleFromPairs() {
 	m := hi.FromPairs([]tuple.Tuple2[string, int]{
 		tuple.New2("one", 1),

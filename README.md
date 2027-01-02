@@ -596,6 +596,31 @@ it.Head2(it.SliceIter([]string{"zero", "one", "two"}))
 list.Head(l)
 ```
 
+### IndexOf
+
+[IndexOf](https://pkg.go.dev/github.com/shogo82148/hi#IndexOf) returns the index of the first element that is equal to value, or -1 if there is no such element.
+
+```go
+hi.IndexOf([]int{1, 2, 1, 2}, 2)
+// 1
+
+hi.IndexOf([]int{1, 2, 1, 2}, 3)
+// -1
+```
+
+[IndexOf](https://pkg.go.dev/github.com/shogo82148/hi/it#IndexOf) on iterators:
+
+```go
+it.IndexOf(it.SliceValues([]int{1, 2, 1, 2}), 2)
+// 1
+```
+
+[IndexOf](https://pkg.go.dev/github.com/shogo82148/hi/list#IndexOf) on lists:
+
+```go
+list.IndexOf(l, 2)
+```
+
 ### Pairwise
 
 [Pairwise](https://pkg.go.dev/github.com/shogo82148/hi#Pairwise) makes a slice of all adjacent pairs of elements.

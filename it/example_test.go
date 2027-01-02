@@ -841,6 +841,14 @@ func ExampleHead2() {
 	// false
 }
 
+func ExampleIndexOf() {
+	fmt.Println(it.IndexOf(it.SliceValues([]int{1, 2, 1, 2}), 2))
+	fmt.Println(it.IndexOf(it.SliceValues([]int{1, 2, 1, 2}), 3))
+	// Output:
+	// 1
+	// -1
+}
+
 func ExampleCount() {
 	fmt.Println(it.Count(it.Range(5), 3))
 	// Output:

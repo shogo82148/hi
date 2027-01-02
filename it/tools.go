@@ -433,6 +433,14 @@ func Head2[K, V any](seq iter.Seq2[K, V]) optional.Optional[tuple.Tuple2[K, V]] 
 	return optional.None[tuple.Tuple2[K, V]]()
 }
 
+// IndexOf returns the zero-based position of the first element of seq that is equal to value.
+// It returns -1 if seq does not contain value.
+// It stops consuming seq once value is found.
+// To search with a predicate, use [FindIndex].
+func IndexOf[T comparable](seq iter.Seq[T], value T) int {
+	return FindIndex(seq, func(v T) bool { return v == value })
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](seq iter.Seq[T], value T) int {
 	var count int

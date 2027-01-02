@@ -256,6 +256,19 @@ func ExampleHead() {
 	// 1
 }
 
+func ExampleIndexOf() {
+	var l list.List[int]
+	l.PushBack(1)
+	l.PushBack(2)
+	l.PushBack(1)
+	l.PushBack(2)
+	fmt.Println(list.IndexOf(&l, 2))
+	fmt.Println(list.IndexOf(&l, 3))
+	// Output:
+	// 1
+	// -1
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)

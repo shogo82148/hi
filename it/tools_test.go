@@ -554,3 +554,41 @@ func TestHead2_Infinite(t *testing.T) {
 		t.Errorf("consumed %d pairs, want 1", count)
 	}
 }
+
+func TestIndexOf(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		value int
+		want  int
+	}{
+		{[]int{1, 2, 3}, 1, 0},
+		{[]int{1, 2, 3}, 3, 2},
+		{[]int{1, 2, 1, 2}, 2, 1},
+		{[]int{1, 2, 3}, 4, -1},
+		{[]int{}, 0, -1},
+		{nil, 0, -1},
+	} {
+		got := IndexOf(SliceValues(tt.input), tt.value)
+		if got != tt.want {
+			t.Errorf("IndexOf(%v, %d) = %d, want %d", tt.input, tt.value, got, tt.want)
+		}
+	}
+}
+
+func TestIndexOf_Infinite(t *testing.T) {
+	var consumed int
+	seq := func(yield func(int) bool) {
+		for i := 0; ; i++ {
+			consumed++
+			if !yield(i) {
+				return
+			}
+		}
+	}
+	if got := IndexOf(seq, 3); got != 3 {
+		t.Errorf("got %d, want 3", got)
+	}
+	if consumed != 4 {
+		t.Errorf("consumed %d elements, want 4", consumed)
+	}
+}
