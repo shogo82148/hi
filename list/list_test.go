@@ -334,3 +334,41 @@ func TestDropRightWhile_Index(t *testing.T) {
 		t.Errorf("got %v, want %v", indexes, want)
 	}
 }
+
+func TestFill(t *testing.T) {
+	for _, tt := range []struct {
+		input      []int
+		start, end int
+		want       []int
+	}{
+		{[]int{1, 2, 3, 4}, 0, 4, []int{9, 9, 9, 9}},
+		{[]int{1, 2, 3, 4}, 1, 3, []int{1, 9, 9, 4}},
+		{[]int{1, 2, 3, 4}, -3, -1, []int{1, 9, 9, 4}},
+		{[]int{1, 2, 3, 4}, -1, 4, []int{1, 2, 3, 9}},
+		{[]int{1, 2, 3, 4}, 2, math.MaxInt, []int{1, 2, 9, 9}},
+		{[]int{1, 2, 3, 4}, math.MinInt, 2, []int{9, 9, 3, 4}},
+		{[]int{1, 2, 3, 4}, 2, 2, []int{1, 2, 3, 4}},
+		{[]int{1, 2, 3, 4}, 3, 1, []int{1, 2, 3, 4}},
+		{[]int{1, 2, 3, 4}, 4, 5, []int{1, 2, 3, 4}},
+		{[]int{1, 2, 3, 4}, -6, -5, []int{1, 2, 3, 4}},
+		{[]int{}, 0, 1, []int{}},
+		{nil, -1, 1, nil},
+	} {
+		var l List[int]
+		var es []*Element[int]
+		for _, v := range tt.input {
+			es = append(es, l.PushBack(v))
+		}
+
+		Fill(&l, 9, tt.start, tt.end)
+		var got []int
+		for _, v := range l.Forward() {
+			got = append(got, v)
+		}
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Fill(%v, 9, %d, %d): got %v, want %v", tt.input, tt.start, tt.end, got, tt.want)
+		}
+		// The elements themselves must be kept.
+		checkListPointers(t, &l, es)
+	}
+}

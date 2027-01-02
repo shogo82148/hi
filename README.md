@@ -390,6 +390,26 @@ it.DropWhile2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { return v
 // it.Zip(it.SliceValues([]int{2, 3, 4}), it.SliceValues([]int{6, 4, 1}))
 ```
 
+### Fill
+
+[Fill](https://pkg.go.dev/github.com/shogo82148/hi#Fill) sets the elements from start up to, but not including, end to value.
+It modifies the slice in place. Negative indices count from the end.
+
+```go
+a := []int{1, 2, 3, 4, 5}
+hi.Fill(a, 0, 1, 3)
+// a is []int{1, 0, 0, 4, 5}
+
+hi.Fill(a, 9, 0, len(a))
+// a is []int{9, 9, 9, 9, 9}
+```
+
+[Fill](https://pkg.go.dev/github.com/shogo82148/hi/list#Fill) on lists:
+
+```go
+list.Fill(l, 0, 0, l.Len())
+```
+
 ### Pairwise
 
 [Pairwise](https://pkg.go.dev/github.com/shogo82148/hi#Pairwise) makes a slice of all adjacent pairs of elements.

@@ -217,6 +217,18 @@ func ExampleDropWhile() {
 	// 1
 }
 
+func ExampleFill() {
+	a := []int{1, 2, 3, 4, 5}
+	hi.Fill(a, 0, 1, 3)
+	fmt.Println(a)
+
+	hi.Fill(a, 9, 0, len(a))
+	fmt.Println(a)
+	// Output:
+	// [1 0 0 4 5]
+	// [9 9 9 9 9]
+}
+
 func ExamplePairwise() {
 	input := []int{1, 2, 3, 4, 5}
 	output := hi.Pairwise(input)
