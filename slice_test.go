@@ -34,6 +34,37 @@ func TestWithout(t *testing.T) {
 	}
 }
 
+func TestDropWhile(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 4, 6, 4, 1}, []int{6, 4, 1}},
+		{[]int{6, 4, 1}, []int{6, 4, 1}},
+		{[]int{1, 4}, []int{}},
+		{[]int{}, []int{}},
+		{nil, nil},
+	} {
+		original := slices.Clone(tt.input)
+		got := DropWhile(tt.input, func(_, v int) bool { return v < 5 })
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("DropWhile(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		// The result is nil if and only if the input is nil.
+		if (got == nil) != (tt.input == nil) {
+			t.Errorf("DropWhile(%#v) = %#v, nilness must match the input", tt.input, got)
+		}
+
+		// The result must be independent of the input.
+		for i := range got {
+			got[i] = -1
+		}
+		if !slices.Equal(tt.input, original) {
+			t.Errorf("DropWhile(%v) shares memory with the input", original)
+		}
+	}
+}
+
 func TestMax(t *testing.T) {
 	tests := []struct {
 		name     string

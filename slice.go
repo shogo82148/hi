@@ -148,13 +148,15 @@ func Compress[S ~[]T, T any](a S, selectors []bool) S {
 }
 
 // DropWhile returns a slice of the remaining elements after dropping the longest prefix of elements that satisfy predicate.
+// If all elements satisfy predicate, it returns an empty slice.
+// It returns nil if a is nil.
 func DropWhile[S ~[]T, T any](a S, predicate func(int, T) bool) S {
 	for i, v := range a {
 		if !predicate(i, v) {
 			return slices.Clone(a[i:])
 		}
 	}
-	return make(S, 0)
+	return slices.Clone(a[len(a):])
 }
 
 // Pairwise makes a slice of all adjacent pairs of elements.
