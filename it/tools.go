@@ -402,10 +402,15 @@ func Flatten2[K, V any](seqs iter.Seq[iter.Seq2[K, V]]) iter.Seq2[K, V] {
 // The first value of each pair is the key, and the second is the value.
 // If seq has duplicate keys, the last one wins.
 // It always returns a non-nil map.
-//
-// To make a map from an [iter.Seq2], use [maps.Collect].
 func FromPairs[K comparable, V any](seq iter.Seq[tuple.Tuple2[K, V]]) map[K]V {
 	return maps.Collect(KeyValues(seq))
+}
+
+// FromPairs2 returns a map made from the key-value pairs in seq.
+// If seq has duplicate keys, the last one wins.
+// It always returns a non-nil map. It is equivalent to [maps.Collect].
+func FromPairs2[K comparable, V any](seq iter.Seq2[K, V]) map[K]V {
+	return maps.Collect(seq)
 }
 
 // Head returns the first element of seq.

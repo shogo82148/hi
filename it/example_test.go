@@ -817,6 +817,13 @@ func ExampleFromPairs() {
 	// map[one:1 two:2]
 }
 
+func ExampleFromPairs2() {
+	m := it.FromPairs2(it.SliceIter([]string{"zero", "one", "two"}))
+	fmt.Println(m)
+	// Output:
+	// map[0:zero 1:one 2:two]
+}
+
 func ExampleHead() {
 	fmt.Println(it.Head(it.SliceValues([]int{1, 2, 3})).Get())
 	fmt.Println(it.Head(it.SliceValues([]int{})).Valid())

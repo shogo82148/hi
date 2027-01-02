@@ -466,6 +466,27 @@ func TestFromPairs(t *testing.T) {
 	}
 }
 
+func TestFromPairs2(t *testing.T) {
+	for _, tt := range []struct {
+		keys   []string
+		values []int
+		want   map[string]int
+	}{
+		{[]string{"a", "b"}, []int{1, 2}, map[string]int{"a": 1, "b": 2}},
+		// The last value wins for duplicate keys.
+		{[]string{"a", "b", "a"}, []int{1, 2, 3}, map[string]int{"a": 3, "b": 2}},
+		{nil, nil, map[string]int{}},
+	} {
+		got := FromPairs2(Zip(slices.Values(tt.keys), slices.Values(tt.values)))
+		if got == nil {
+			t.Errorf("FromPairs2(%v, %v) = nil, want a non-nil map", tt.keys, tt.values)
+		}
+		if !maps.Equal(got, tt.want) {
+			t.Errorf("FromPairs2(%v, %v) = %v, want %v", tt.keys, tt.values, got, tt.want)
+		}
+	}
+}
+
 func TestHead(t *testing.T) {
 	for _, tt := range []struct {
 		input []int

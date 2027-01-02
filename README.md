@@ -557,9 +557,10 @@ hi.FromPairs([]tuple.Tuple2[string, int]{tuple.New2("one", 1), tuple.New2("two",
 ```go
 it.FromPairs(it.Zip2(it.SliceValues([]string{"one", "two"}), it.SliceValues([]int{1, 2})))
 // map[string]int{"one": 1, "two": 2}
-```
 
-To make a map from an [iter.Seq2](https://pkg.go.dev/iter#Seq2), use [maps.Collect](https://pkg.go.dev/maps#Collect).
+it.FromPairs2(it.SliceIter([]string{"zero", "one", "two"}))
+// map[int]string{0: "zero", 1: "one", 2: "two"}
+```
 
 [FromPairs](https://pkg.go.dev/github.com/shogo82148/hi/list#FromPairs) on lists:
 
