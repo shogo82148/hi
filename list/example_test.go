@@ -175,6 +175,18 @@ func ExampleFindLastIndex() {
 	// -1
 }
 
+func ExampleHead() {
+	var l list.List[int]
+	fmt.Println(list.Head(&l).Valid())
+
+	l.PushBack(1)
+	l.PushBack(2)
+	fmt.Println(list.Head(&l).Get())
+	// Output:
+	// false
+	// 1
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)

@@ -468,6 +468,34 @@ it.FindLastIndex2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { retu
 list.FindLastIndex(l, func(_, v int) bool { return v > 3 })
 ```
 
+### Head
+
+[Head](https://pkg.go.dev/github.com/shogo82148/hi#Head) returns the first element of a slice, or `optional.None` if the slice is empty.
+
+```go
+hi.Head([]int{1, 2, 3})
+// optional.New(1)
+
+hi.Head([]int{})
+// optional.None[int]()
+```
+
+[Head](https://pkg.go.dev/github.com/shogo82148/hi/it#Head) on iterators:
+
+```go
+it.Head(it.SliceValues([]int{1, 2, 3}))
+// optional.New(1)
+
+it.Head2(it.SliceIter([]string{"zero", "one", "two"}))
+// optional.New(tuple.New2(0, "zero"))
+```
+
+[Head](https://pkg.go.dev/github.com/shogo82148/hi/list#Head) on lists:
+
+```go
+list.Head(l)
+```
+
 ### Pairwise
 
 [Pairwise](https://pkg.go.dev/github.com/shogo82148/hi#Pairwise) makes a slice of all adjacent pairs of elements.

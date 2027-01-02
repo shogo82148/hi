@@ -4,6 +4,8 @@ import (
 	"math"
 	"slices"
 	"testing"
+
+	"github.com/shogo82148/hi/optional"
 )
 
 func checkListLen[T any](t *testing.T, l *List[T], len int) bool {
@@ -446,5 +448,27 @@ func TestFindLastIndex_Index(t *testing.T) {
 	})
 	if want := []int{3, 2, 1}; !slices.Equal(indexes, want) {
 		t.Errorf("got %v, want %v", indexes, want)
+	}
+}
+
+func TestHead(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  optional.Optional[int]
+	}{
+		{[]int{1, 2, 3}, optional.New(1)},
+		{[]int{0}, optional.New(0)},
+		{nil, optional.None[int]()},
+	} {
+		var l List[int]
+		for _, v := range tt.input {
+			l.PushBack(v)
+		}
+		if got := Head(&l); got != tt.want {
+			t.Errorf("Head(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		if l.Len() != len(tt.input) {
+			t.Errorf("Head(%v) changed the length of the list to %d", tt.input, l.Len())
+		}
 	}
 }

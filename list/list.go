@@ -6,7 +6,10 @@
 // It is re-implementation of [container/list] with generics.
 package list
 
-import "github.com/shogo82148/hi/sets"
+import (
+	"github.com/shogo82148/hi/optional"
+	"github.com/shogo82148/hi/sets"
+)
 
 //go:generate ./generate-zip.pl
 //go:generate ./generate-unzip.pl
@@ -361,6 +364,16 @@ func FindLastIndex[T any](l *List[T], f func(index int, value T) bool) int {
 		}
 	}
 	return -1
+}
+
+// Head returns the value of the first element of l.
+// It returns [optional.None] if l is empty.
+func Head[T any](l *List[T]) optional.Optional[T] {
+	e := l.Front()
+	if e == nil {
+		return optional.None[T]()
+	}
+	return optional.New(e.Value)
 }
 
 // Count counts the number of elements in the collection that compare equal to value.

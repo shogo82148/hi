@@ -241,6 +241,15 @@ func FindLastIndex[T any](a []T, predicate func(index int, value T) bool) int {
 	return -1
 }
 
+// Head returns the first element of a.
+// It returns [optional.None] if a is empty.
+func Head[S ~[]T, T any](a S) optional.Optional[T] {
+	if len(a) == 0 {
+		return optional.None[T]()
+	}
+	return optional.New(a[0])
+}
+
 // Pairwise makes a slice of all adjacent pairs of elements.
 func Pairwise[S ~[]T, T any](a S) []tuple.Tuple2[T, T] {
 	if len(a) < 2 {
