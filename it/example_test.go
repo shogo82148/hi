@@ -859,6 +859,16 @@ func ExampleInitial() {
 	// 2
 }
 
+func ExampleInitial2() {
+	for k, v := range it.Initial2(it.SliceIter([]string{"zero", "one", "two"})) {
+		fmt.Printf("%d: %s\n", k, v)
+	}
+
+	// Output:
+	// 0: zero
+	// 1: one
+}
+
 func ExampleCount() {
 	fmt.Println(it.Count(it.Range(5), 3))
 	// Output:

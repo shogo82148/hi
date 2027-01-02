@@ -635,6 +635,9 @@ hi.Initial([]int{1, 2, 3})
 ```go
 it.Initial(it.SliceValues([]int{1, 2, 3}))
 // it.SliceValues([]int{1, 2})
+
+it.Initial2(it.SliceIter([]string{"zero", "one", "two"}))
+// it.Zip(it.SliceValues([]int{0, 1}), it.SliceValues([]string{"zero", "one"}))
 ```
 
 [Initial](https://pkg.go.dev/github.com/shogo82148/hi/list#Initial) on lists:

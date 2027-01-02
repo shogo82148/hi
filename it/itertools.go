@@ -303,6 +303,15 @@ func Initial[T any](seq iter.Seq[T]) iter.Seq[T] {
 	return DropRight(seq, 1)
 }
 
+// Initial2 makes an iterator that returns all but the last pair of seq.
+// If seq is empty, the iterator yields nothing.
+// It buffers one pair, so each pair is yielded only after
+// the next pair has been read from seq.
+// To remove more than one pair, use [DropRight2].
+func Initial2[K, V any](seq iter.Seq2[K, V]) iter.Seq2[K, V] {
+	return DropRight2(seq, 1)
+}
+
 // DropRightWhile makes an iterator that returns the elements of seq except for the longest suffix of elements that satisfy f.
 // It buffers consecutive elements that satisfy f, and yields them only after
 // an element that does not satisfy f has been read from seq.
