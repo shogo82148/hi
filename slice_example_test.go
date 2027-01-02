@@ -187,6 +187,12 @@ func ExampleDrop() {
 	// [3 4 5]
 }
 
+func ExampleDropRight() {
+	fmt.Println(hi.DropRight([]int{1, 2, 3, 4, 5}, 2))
+	// Output:
+	// [1 2 3]
+}
+
 func ExampleDropWhile() {
 	input := []int{1, 4, 6, 4, 1}
 	output := hi.DropWhile(input, func(_, v int) bool {

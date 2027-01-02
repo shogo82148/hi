@@ -198,3 +198,48 @@ func TestDrop_Negative(t *testing.T) {
 	}()
 	Drop([]int{1, 2, 3}, -1)
 }
+
+func TestDropRight(t *testing.T) {
+	input := []int{1, 2, 3}
+	for _, tt := range []struct {
+		input []int
+		n     int
+		want  []int
+	}{
+		{input, 0, input},
+		{input, 1, []int{1, 2}},
+		{input, 2, []int{1}},
+		{input, 3, nil},
+		{input, 4, nil},
+		{input, math.MaxInt, nil},
+		{nil, 0, nil},
+		{nil, 1, nil},
+	} {
+		original := slices.Clone(tt.input)
+		got := DropRight(tt.input, tt.n)
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("DropRight(%v, %d) = %#v, want %v", tt.input, tt.n, got, tt.want)
+		}
+		// The result is nil if and only if the input is nil.
+		if (got == nil) != (tt.input == nil) {
+			t.Errorf("DropRight(%#v, %d) = %#v, nilness must match the input", tt.input, tt.n, got)
+		}
+
+		// The result must be independent of the input.
+		for i := range got {
+			got[i] = -1
+		}
+		if !slices.Equal(tt.input, original) {
+			t.Errorf("DropRight(%v, %d) shares memory with the input", original, tt.n)
+		}
+	}
+}
+
+func TestDropRight_Negative(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("want panic, but not")
+		}
+	}()
+	DropRight([]int{1, 2, 3}, -1)
+}

@@ -99,6 +99,22 @@ func ExampleDrop() {
 	// 4
 }
 
+func ExampleDropRight() {
+	var l list.List[int]
+	l.PushBack(1)
+	l.PushBack(2)
+	l.PushBack(3)
+	l.PushBack(4)
+
+	m := list.DropRight(&l, 2)
+	for e := m.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// 1
+	// 2
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)
