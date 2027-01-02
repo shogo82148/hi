@@ -177,3 +177,53 @@ func TestWithout(t *testing.T) {
 		}
 	}
 }
+
+func TestDrop(t *testing.T) {
+	collect := func(l *List[int]) []int {
+		var ret []int
+		for _, v := range l.Forward() {
+			ret = append(ret, v)
+		}
+		return ret
+	}
+
+	input := []int{1, 2, 3}
+	for _, tt := range []struct {
+		input []int
+		n     int
+		want  []int
+	}{
+		{input, 0, input},
+		{input, 1, []int{2, 3}},
+		{input, 3, nil},
+		{input, 4, nil},
+		{nil, 0, nil},
+		{nil, 1, nil},
+	} {
+		var l List[int]
+		for _, v := range tt.input {
+			l.PushBack(v)
+		}
+
+		ret := Drop(&l, tt.n)
+		if got := collect(ret); !slices.Equal(got, tt.want) {
+			t.Errorf("Drop(%v, %d) = %v, want %v", tt.input, tt.n, got, tt.want)
+		}
+		checkListLen(t, ret, len(tt.want))
+
+		// The result must be independent of the input.
+		ret.PushBack(-1)
+		if got := collect(&l); !slices.Equal(got, tt.input) {
+			t.Errorf("Drop(%v, %d) changed the input to %v", tt.input, tt.n, got)
+		}
+	}
+}
+
+func TestDrop_Negative(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("want panic, but not")
+		}
+	}()
+	Drop(New[int](), -1)
+}

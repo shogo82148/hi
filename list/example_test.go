@@ -83,6 +83,22 @@ func ExampleWithout() {
 	// blue
 }
 
+func ExampleDrop() {
+	var l list.List[int]
+	l.PushBack(1)
+	l.PushBack(2)
+	l.PushBack(3)
+	l.PushBack(4)
+
+	m := list.Drop(&l, 2)
+	for e := m.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// 3
+	// 4
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)
