@@ -746,6 +746,23 @@ func ExampleFindLastIndex2() {
 	// -1
 }
 
+func ExampleHead() {
+	fmt.Println(it.Head(it.SliceValues([]int{1, 2, 3})).Get())
+	fmt.Println(it.Head(it.SliceValues([]int{})).Valid())
+	// Output:
+	// 1
+	// false
+}
+
+func ExampleHead2() {
+	head := it.Head2(it.SliceIter([]string{"zero", "one", "two"})).Get()
+	fmt.Println(head.V1, head.V2)
+	fmt.Println(it.Head2(it.SliceIter([]string{})).Valid())
+	// Output:
+	// 0 zero
+	// false
+}
+
 func ExampleCount() {
 	fmt.Println(it.Count(it.Range(5), 3))
 	// Output:

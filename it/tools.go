@@ -357,6 +357,26 @@ func FindLastIndex2[K, V any](seq iter.Seq2[K, V], f func(K, V) bool) int {
 	return last
 }
 
+// Head returns the first element of seq.
+// It returns [optional.None] if seq is empty.
+// It consumes at most one element of seq.
+func Head[T any](seq iter.Seq[T]) optional.Optional[T] {
+	for v := range seq {
+		return optional.New(v)
+	}
+	return optional.None[T]()
+}
+
+// Head2 returns the first pair of seq.
+// It returns [optional.None] if seq is empty.
+// It consumes at most one pair of seq.
+func Head2[K, V any](seq iter.Seq2[K, V]) optional.Optional[tuple.Tuple2[K, V]] {
+	for k, v := range seq {
+		return optional.New(tuple.New2(k, v))
+	}
+	return optional.None[tuple.Tuple2[K, V]]()
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](seq iter.Seq[T], value T) int {
 	var count int

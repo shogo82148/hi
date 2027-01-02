@@ -332,6 +332,14 @@ func ExampleFindLastIndex() {
 	// -1
 }
 
+func ExampleHead() {
+	fmt.Println(hi.Head([]int{1, 2, 3}).Get())
+	fmt.Println(hi.Head([]int{}).Valid())
+	// Output:
+	// 1
+	// false
+}
+
 func ExampleMax() {
 	max := hi.Max([]int{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5})
 	fmt.Println(max.Get())

@@ -6,6 +6,9 @@ import (
 	"reflect"
 	"slices"
 	"testing"
+
+	"github.com/shogo82148/hi/optional"
+	"github.com/shogo82148/hi/tuple"
 )
 
 func TestAppend(t *testing.T) {
@@ -328,5 +331,73 @@ func TestFindLastIndex2(t *testing.T) {
 		if got != tt.want {
 			t.Errorf("FindLastIndex2(%v) = %d, want %d", tt.input, got, tt.want)
 		}
+	}
+}
+
+func TestHead(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  optional.Optional[int]
+	}{
+		{[]int{1, 2, 3}, optional.New(1)},
+		{[]int{0}, optional.New(0)},
+		{[]int{}, optional.None[int]()},
+		{nil, optional.None[int]()},
+	} {
+		if got := Head(SliceValues(tt.input)); got != tt.want {
+			t.Errorf("Head(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestHead_Infinite(t *testing.T) {
+	var count int
+	seq := func(yield func(int) bool) {
+		for {
+			count++
+			if !yield(count) {
+				return
+			}
+		}
+	}
+	if got, want := Head(seq), optional.New(1); got != want {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	if count != 1 {
+		t.Errorf("consumed %d elements, want 1", count)
+	}
+}
+
+func TestHead2(t *testing.T) {
+	for _, tt := range []struct {
+		input []string
+		want  optional.Optional[tuple.Tuple2[int, string]]
+	}{
+		{[]string{"a", "b"}, optional.New(tuple.New2(0, "a"))},
+		{[]string{""}, optional.New(tuple.New2(0, ""))},
+		{[]string{}, optional.None[tuple.Tuple2[int, string]]()},
+		{nil, optional.None[tuple.Tuple2[int, string]]()},
+	} {
+		if got := Head2(SliceIter(tt.input)); got != tt.want {
+			t.Errorf("Head2(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestHead2_Infinite(t *testing.T) {
+	var count int
+	seq := func(yield func(int, int) bool) {
+		for {
+			count++
+			if !yield(count, count*10) {
+				return
+			}
+		}
+	}
+	if got, want := Head2(seq), optional.New(tuple.New2(1, 10)); got != want {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	if count != 1 {
+		t.Errorf("consumed %d pairs, want 1", count)
 	}
 }

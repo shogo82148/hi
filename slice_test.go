@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/shogo82148/hi/optional"
 	"github.com/shogo82148/hi/tuple"
 )
 
@@ -371,5 +372,21 @@ func TestFindLastIndex_Index(t *testing.T) {
 	})
 	if want := []int{3, 2, 1}; !slices.Equal(indexes, want) {
 		t.Errorf("got %v, want %v", indexes, want)
+	}
+}
+
+func TestHead(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  optional.Optional[int]
+	}{
+		{[]int{1, 2, 3}, optional.New(1)},
+		{[]int{0}, optional.New(0)},
+		{[]int{}, optional.None[int]()},
+		{nil, optional.None[int]()},
+	} {
+		if got := Head(tt.input); got != tt.want {
+			t.Errorf("Head(%v) = %v, want %v", tt.input, got, tt.want)
+		}
 	}
 }
