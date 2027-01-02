@@ -474,6 +474,45 @@ it.FindLastIndex2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { retu
 list.FindLastIndex(l, func(_, v int) bool { return v > 3 })
 ```
 
+### FlatMap
+
+[FlatMap](https://pkg.go.dev/github.com/shogo82148/hi#FlatMap) calls a function on each element of a slice, and flattens the results by one level.
+
+```go
+hi.FlatMap([]int{1, 2, 3}, func(_, v int) []int {
+    return []int{v, v * 10}
+})
+// []int{1, 10, 2, 20, 3, 30}
+```
+
+[FlatMap](https://pkg.go.dev/github.com/shogo82148/hi/it#FlatMap) on iterators:
+
+```go
+it.FlatMap(it.SliceValues([]int{1, 2, 3}), func(v int) iter.Seq[int] {
+    return it.RepeatN(v, v)
+})
+// it.SliceValues([]int{1, 2, 2, 3, 3, 3})
+
+it.FlatMap2(
+    it.SliceIter([][]string{{"zero", "null"}, {"one", "eins"}}),
+    func(i int, names []string) iter.Seq2[int, string] {
+        return it.Zip(it.Repeat(i), it.SliceValues(names))
+    },
+)
+// it.Zip([]int{0, 0, 1, 1}, []string{"zero", "null", "one", "eins"})
+```
+
+[FlatMap](https://pkg.go.dev/github.com/shogo82148/hi/list#FlatMap) on lists:
+
+```go
+list.FlatMap(l, func(_, v int) *list.List[int] {
+    ret := list.New[int]()
+    ret.PushBack(v)
+    ret.PushBack(v * 10)
+    return ret
+})
+```
+
 ### Flatten
 
 [Flatten](https://pkg.go.dev/github.com/shogo82148/hi#Flatten) flattens a slice of slices by one level.

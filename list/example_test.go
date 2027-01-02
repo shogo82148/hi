@@ -193,6 +193,27 @@ func ExampleFindLastIndex() {
 	// -1
 }
 
+func ExampleFlatMap() {
+	var l list.List[int]
+	l.PushBack(1)
+	l.PushBack(2)
+
+	m := list.FlatMap(&l, func(_, v int) *list.List[int] {
+		ret := list.New[int]()
+		ret.PushBack(v)
+		ret.PushBack(v * 10)
+		return ret
+	})
+	for e := m.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// 1
+	// 10
+	// 2
+	// 20
+}
+
 func ExampleFlatten() {
 	l1 := list.New[int]()
 	l1.PushBack(1)

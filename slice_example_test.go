@@ -332,6 +332,15 @@ func ExampleFindLastIndex() {
 	// -1
 }
 
+func ExampleFlatMap() {
+	output := hi.FlatMap([]int{1, 2, 3}, func(_, v int) []int {
+		return []int{v, v * 10}
+	})
+	fmt.Println(output)
+	// Output:
+	// [1 10 2 20 3 30]
+}
+
 func ExampleFlatten() {
 	nested := [][]int{{1, 2}, {3}, {4, 5}}
 	fmt.Println(hi.Flatten(nested))

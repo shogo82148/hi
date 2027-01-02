@@ -1,6 +1,7 @@
 package list
 
 import (
+	"fmt"
 	"math"
 	"slices"
 	"testing"
@@ -505,6 +506,45 @@ func TestFindLastIndex_Index(t *testing.T) {
 	})
 	if want := []int{3, 2, 1}; !slices.Equal(indexes, want) {
 		t.Errorf("got %v, want %v", indexes, want)
+	}
+}
+
+func TestFlatMap(t *testing.T) {
+	l := New[int]()
+	for i := range 4 {
+		l.PushBack(i * 10)
+	}
+
+	// The mapper returns an empty list for the index 0.
+	mapped := FlatMap(l, func(index int, value int) *List[string] {
+		ret := New[string]()
+		for range index {
+			ret.PushBack(fmt.Sprintf("%d:%d", index, value))
+		}
+		return ret
+	})
+
+	got := make([]string, 0, mapped.Len())
+	for _, v := range mapped.Forward() {
+		got = append(got, v)
+	}
+	want := []string{"1:10", "2:20", "2:20", "3:30", "3:30", "3:30"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	if mapped.Len() != len(want) {
+		t.Errorf("got length %d, want %d", mapped.Len(), len(want))
+	}
+}
+
+func TestFlatMap_Empty(t *testing.T) {
+	var l List[int]
+	got := FlatMap(&l, func(_ int, _ int) *List[int] {
+		t.Error("the mapper must not be called")
+		return New[int]()
+	})
+	if got.Len() != 0 {
+		t.Errorf("got length %d, want 0", got.Len())
 	}
 }
 
