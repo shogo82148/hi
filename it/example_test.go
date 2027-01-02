@@ -746,6 +746,34 @@ func ExampleFindLastIndex2() {
 	// -1
 }
 
+func ExampleFlatten() {
+	seq := it.SliceValues([]iter.Seq[int]{it.Range(2), it.Range(3)})
+	for v := range it.Flatten(seq) {
+		fmt.Println(v)
+	}
+	// Output:
+	// 0
+	// 1
+	// 0
+	// 1
+	// 2
+}
+
+func ExampleFlatten2() {
+	seq := it.SliceValues([]iter.Seq2[int, string]{
+		it.SliceIter([]string{"zero", "one"}),
+		it.SliceIter([]string{"null", "eins"}),
+	})
+	for i, v := range it.Flatten2(seq) {
+		fmt.Printf("%d: %s\n", i, v)
+	}
+	// Output:
+	// 0: zero
+	// 1: one
+	// 0: null
+	// 1: eins
+}
+
 func ExampleHead() {
 	fmt.Println(it.Head(it.SliceValues([]int{1, 2, 3})).Get())
 	fmt.Println(it.Head(it.SliceValues([]int{})).Valid())

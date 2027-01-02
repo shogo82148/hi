@@ -269,6 +269,16 @@ func Without[T comparable](l *List[T], values ...T) *List[T] {
 	})
 }
 
+// Chain returns a new list of all elements from all lists.
+// The given lists are not modified. They must not be nil.
+func Chain[T any](lists ...*List[T]) *List[T] {
+	var ret List[T]
+	for _, l := range lists {
+		ret.PushBackList(l)
+	}
+	return &ret
+}
+
 // Drop returns a new list with the first n elements of l removed.
 // If n is greater than or equal to the length of l, it returns an empty list.
 // It panics if n is negative.
@@ -364,6 +374,17 @@ func FindLastIndex[T any](l *List[T], f func(index int, value T) bool) int {
 		}
 	}
 	return -1
+}
+
+// Flatten returns a new list of all elements from the lists in l.
+// It flattens l by one level.
+// The given lists are not modified. The lists in l must not be nil.
+func Flatten[T any](l *List[*List[T]]) *List[T] {
+	var ret List[T]
+	for e := l.Front(); e != nil; e = e.Next() {
+		ret.PushBackList(e.Value)
+	}
+	return &ret
 }
 
 // Head returns the value of the first element of l.

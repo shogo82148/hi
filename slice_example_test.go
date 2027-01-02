@@ -332,6 +332,13 @@ func ExampleFindLastIndex() {
 	// -1
 }
 
+func ExampleFlatten() {
+	nested := [][]int{{1, 2}, {3}, {4, 5}}
+	fmt.Println(hi.Flatten(nested))
+	// Output:
+	// [1 2 3 4 5]
+}
+
 func ExampleHead() {
 	fmt.Println(hi.Head([]int{1, 2, 3}).Get())
 	fmt.Println(hi.Head([]int{}).Valid())

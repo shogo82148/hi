@@ -157,6 +157,35 @@ func TestSampleN(t *testing.T) {
 	}
 }
 
+func TestChain(t *testing.T) {
+	for _, tt := range []struct {
+		input [][]int
+		want  []int
+	}{
+		{[][]int{{1, 2, 3}, {4, 5, 6}}, []int{1, 2, 3, 4, 5, 6}},
+		{[][]int{{1}, nil, {}, {2, 3}}, []int{1, 2, 3}},
+		{[][]int{{}, nil}, nil},
+		{nil, nil},
+	} {
+		got := Chain(tt.input...)
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Chain(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		if (got == nil) != (tt.want == nil) {
+			t.Errorf("Chain(%v) = %#v, want %#v", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestChain_NotAliased(t *testing.T) {
+	input := []int{1, 2, 3}
+	got := Chain(input)
+	got[0] = 42
+	if input[0] != 1 {
+		t.Errorf("modifying the result changed the input to %v", input)
+	}
+}
+
 func TestDrop(t *testing.T) {
 	input := []int{1, 2, 3}
 	for _, tt := range []struct {
@@ -372,6 +401,34 @@ func TestFindLastIndex_Index(t *testing.T) {
 	})
 	if want := []int{3, 2, 1}; !slices.Equal(indexes, want) {
 		t.Errorf("got %v, want %v", indexes, want)
+	}
+}
+
+func TestFlatten(t *testing.T) {
+	for _, tt := range []struct {
+		input [][]int
+		want  []int
+	}{
+		{[][]int{{1, 2, 3}, {4, 5, 6}}, []int{1, 2, 3, 4, 5, 6}},
+		{[][]int{{1}, nil, {}, {2, 3}}, []int{1, 2, 3}},
+		{[][]int{{}, nil}, nil},
+		{nil, nil},
+	} {
+		got := Flatten(tt.input)
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Flatten(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		if (got == nil) != (tt.want == nil) {
+			t.Errorf("Flatten(%v) = %#v, want %#v", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFlatten_OneLevel(t *testing.T) {
+	got := Flatten([][][]int{{{1}, {2, 3}}, {{4}}})
+	want := [][]int{{1}, {2, 3}, {4}}
+	if !slices.EqualFunc(got, want, slices.Equal[[]int]) {
+		t.Errorf("got %v, want %v", got, want)
 	}
 }
 

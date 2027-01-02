@@ -291,6 +291,12 @@ it.Chain2(
 // it.Zip([]int{0, 1, 2, 0, 1, 2}, []string{"zero", "one", "two", "null", "eins", "zwei"})
 ```
 
+[Chain](https://pkg.go.dev/github.com/shogo82148/hi/list#Chain) on lists:
+
+```go
+list.Chain(l1, l2)
+```
+
 ### Compress
 
 [Compress](https://pkg.go.dev/github.com/shogo82148/hi#Compress) makes a slice of the elements in a for which the corresponding element in selectors is true.
@@ -466,6 +472,35 @@ it.FindLastIndex2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { retu
 
 ```go
 list.FindLastIndex(l, func(_, v int) bool { return v > 3 })
+```
+
+### Flatten
+
+[Flatten](https://pkg.go.dev/github.com/shogo82148/hi#Flatten) flattens a slice of slices by one level.
+
+```go
+hi.Flatten([][]int{{1, 2}, {3}, {4, 5}})
+// []int{1, 2, 3, 4, 5}
+```
+
+[Flatten](https://pkg.go.dev/github.com/shogo82148/hi/it#Flatten) on iterators:
+
+```go
+it.Flatten(it.SliceValues([]iter.Seq[int]{it.Range(2), it.Range(3)}))
+// it.SliceValues([]int{0, 1, 0, 1, 2})
+
+it.Flatten2(it.SliceValues([]iter.Seq2[int, string]{
+    it.SliceIter([]string{"zero", "one"}),
+    it.SliceIter([]string{"null", "eins"}),
+}))
+// it.Zip([]int{0, 1, 0, 1}, []string{"zero", "one", "null", "eins"})
+```
+
+[Flatten](https://pkg.go.dev/github.com/shogo82148/hi/list#Flatten) on lists:
+
+```go
+// l is a *list.List[*list.List[int]]
+list.Flatten(l)
 ```
 
 ### Head

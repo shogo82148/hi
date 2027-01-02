@@ -334,6 +334,49 @@ func TestFindLastIndex2(t *testing.T) {
 	}
 }
 
+func TestFlatten(t *testing.T) {
+	seq := Flatten(SliceValues([]iter.Seq[int]{
+		SliceValues([]int{1, 2}),
+		SliceValues([]int{}),
+		SliceValues([]int{3, 4}),
+	}))
+	if got, want := slices.Collect(seq), []int{1, 2, 3, 4}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+
+	// The iteration can be stopped in the middle.
+	var got []int
+	for v := range seq {
+		got = append(got, v)
+		if v == 3 {
+			break
+		}
+	}
+	if want := []int{1, 2, 3}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestFlatten2(t *testing.T) {
+	seq := Flatten2(SliceValues([]iter.Seq2[int, string]{
+		SliceIter([]string{"zero", "one"}),
+		SliceIter([]string{}),
+		SliceIter([]string{"null"}),
+	}))
+	var got []tuple.Tuple2[int, string]
+	for k, v := range seq {
+		got = append(got, tuple.New2(k, v))
+	}
+	want := []tuple.Tuple2[int, string]{
+		tuple.New2(0, "zero"),
+		tuple.New2(1, "one"),
+		tuple.New2(0, "null"),
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
 func TestHead(t *testing.T) {
 	for _, tt := range []struct {
 		input []int
