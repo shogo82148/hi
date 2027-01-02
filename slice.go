@@ -147,6 +147,17 @@ func Compress[S ~[]T, T any](a S, selectors []bool) S {
 	return ret
 }
 
+// Drop returns a new slice with the first n elements of a removed.
+// If n is greater than or equal to the length of a, it returns an empty slice.
+// It panics if n is negative.
+func Drop[S ~[]T, T any](a S, n int) S {
+	if n < 0 {
+		panic("n must be non-negative")
+	}
+	n = min(n, len(a))
+	return append(make(S, 0, len(a)-n), a[n:]...)
+}
+
 // DropWhile returns a slice of the remaining elements after dropping the longest prefix of elements that satisfy predicate.
 func DropWhile[S ~[]T, T any](a S, predicate func(int, T) bool) S {
 	for i, v := range a {
