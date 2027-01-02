@@ -420,6 +420,13 @@ func Head[T any](l *List[T]) optional.Optional[T] {
 	return optional.New(e.Value)
 }
 
+// IndexOf returns the index of the first element of l that is equal to value.
+// It returns -1 if l does not contain value.
+// To search with a predicate, use [FindIndex].
+func IndexOf[T comparable](l *List[T], value T) int {
+	return FindIndex(l, func(_ int, v T) bool { return v == value })
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int

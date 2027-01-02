@@ -275,6 +275,13 @@ func Head[S ~[]T, T any](a S) optional.Optional[T] {
 	return optional.New(a[0])
 }
 
+// IndexOf returns the index of the first element of a that is equal to value.
+// It returns -1 if a does not contain value.
+// To search with a predicate, use [FindIndex].
+func IndexOf[T comparable](a []T, value T) int {
+	return slices.Index(a, value)
+}
+
 // Pairwise makes a slice of all adjacent pairs of elements.
 func Pairwise[S ~[]T, T any](a S) []tuple.Tuple2[T, T] {
 	if len(a) < 2 {

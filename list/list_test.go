@@ -650,3 +650,27 @@ func TestHead(t *testing.T) {
 		}
 	}
 }
+
+func TestIndexOf(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		value int
+		want  int
+	}{
+		{[]int{1, 2, 3}, 1, 0},
+		{[]int{1, 2, 3}, 3, 2},
+		{[]int{1, 2, 1, 2}, 2, 1},
+		{[]int{1, 2, 3}, 4, -1},
+		{[]int{}, 0, -1},
+		{nil, 0, -1},
+	} {
+		var l List[int]
+		for _, v := range tt.input {
+			l.PushBack(v)
+		}
+		got := IndexOf(&l, tt.value)
+		if got != tt.want {
+			t.Errorf("IndexOf(%v, %d) = %d, want %d", tt.input, tt.value, got, tt.want)
+		}
+	}
+}
