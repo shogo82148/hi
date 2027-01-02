@@ -278,14 +278,6 @@ hi.Chain([]int{1, 2, 3}, []int{4, 5, 6})
 // []int{1, 2, 3, 4, 5, 6}
 ```
 
-It can also be used to flatten a slice of slices by one level:
-
-```go
-nested := [][]int{{1, 2}, {3}, {4, 5}}
-hi.Chain(nested...)
-// []int{1, 2, 3, 4, 5}
-```
-
 [Chain](https://pkg.go.dev/github.com/shogo82148/hi/it#Chain) on iterators:
 
 ```go
@@ -297,13 +289,6 @@ it.Chain2(
     it.SliceIter([]string{"null", "eins", "zwei"}),
 )
 // it.Zip([]int{0, 1, 2, 0, 1, 2}, []string{"zero", "one", "two", "null", "eins", "zwei"})
-```
-
-[ChainFromIterables](https://pkg.go.dev/github.com/shogo82148/hi/it#ChainFromIterables) flattens an iterator of iterators by one level:
-
-```go
-it.ChainFromIterables(it.SliceValues([]iter.Seq[int]{it.Range(3), it.Range(3)}))
-// it.SliceValues([]int{0, 1, 2, 0, 1, 2})
 ```
 
 [Chain](https://pkg.go.dev/github.com/shogo82148/hi/list#Chain) on lists:
@@ -487,6 +472,35 @@ it.FindLastIndex2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { retu
 
 ```go
 list.FindLastIndex(l, func(_, v int) bool { return v > 3 })
+```
+
+### Flatten
+
+[Flatten](https://pkg.go.dev/github.com/shogo82148/hi#Flatten) flattens a slice of slices by one level.
+
+```go
+hi.Flatten([][]int{{1, 2}, {3}, {4, 5}})
+// []int{1, 2, 3, 4, 5}
+```
+
+[Flatten](https://pkg.go.dev/github.com/shogo82148/hi/it#Flatten) on iterators:
+
+```go
+it.Flatten(it.SliceValues([]iter.Seq[int]{it.Range(2), it.Range(3)}))
+// it.SliceValues([]int{0, 1, 0, 1, 2})
+
+it.Flatten2(it.SliceValues([]iter.Seq2[int, string]{
+    it.SliceIter([]string{"zero", "one"}),
+    it.SliceIter([]string{"null", "eins"}),
+}))
+// it.Zip([]int{0, 1, 0, 1}, []string{"zero", "one", "null", "eins"})
+```
+
+[Flatten](https://pkg.go.dev/github.com/shogo82148/hi/list#Flatten) on lists:
+
+```go
+// l is a *list.List[*list.List[int]]
+list.Flatten(l)
 ```
 
 ### Head

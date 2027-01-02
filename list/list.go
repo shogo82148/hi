@@ -376,6 +376,17 @@ func FindLastIndex[T any](l *List[T], f func(index int, value T) bool) int {
 	return -1
 }
 
+// Flatten returns a new list of all elements from the lists in l.
+// It flattens l by one level.
+// The given lists are not modified. The lists in l must not be nil.
+func Flatten[T any](l *List[*List[T]]) *List[T] {
+	var ret List[T]
+	for e := l.Front(); e != nil; e = e.Next() {
+		ret.PushBackList(e.Value)
+	}
+	return &ret
+}
+
 // Head returns the value of the first element of l.
 // It returns [optional.None] if l is empty.
 func Head[T any](l *List[T]) optional.Optional[T] {

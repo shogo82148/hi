@@ -508,6 +508,55 @@ func TestFindLastIndex_Index(t *testing.T) {
 	}
 }
 
+func TestFlatten(t *testing.T) {
+	collect := func(l *List[int]) []int {
+		var ret []int
+		for _, v := range l.Forward() {
+			ret = append(ret, v)
+		}
+		return ret
+	}
+
+	for _, tt := range []struct {
+		input [][]int
+		want  []int
+	}{
+		{[][]int{{1, 2, 3}, {4, 5, 6}}, []int{1, 2, 3, 4, 5, 6}},
+		{[][]int{{1}, nil, {2, 3}}, []int{1, 2, 3}},
+		{[][]int{nil, nil}, nil},
+		{nil, nil},
+	} {
+		var nested List[*List[int]]
+		for _, values := range tt.input {
+			l := New[int]()
+			for _, v := range values {
+				l.PushBack(v)
+			}
+			nested.PushBack(l)
+		}
+		got := Flatten(&nested)
+		if !slices.Equal(collect(got), tt.want) {
+			t.Errorf("Flatten(%v) = %v, want %v", tt.input, collect(got), tt.want)
+		}
+		if got.Len() != len(tt.want) {
+			t.Errorf("Flatten(%v).Len() = %d, want %d", tt.input, got.Len(), len(tt.want))
+		}
+
+		// The inputs must not be modified, even if the result is.
+		got.PushBack(42)
+		if nested.Len() != len(tt.input) {
+			t.Errorf("Flatten changed the length of the list to %d, want %d", nested.Len(), len(tt.input))
+		}
+		i := 0
+		for _, l := range nested.Forward() {
+			if !slices.Equal(collect(l), tt.input[i]) {
+				t.Errorf("Flatten changed the list %d to %v, want %v", i, collect(l), tt.input[i])
+			}
+			i++
+		}
+	}
+}
+
 func TestHead(t *testing.T) {
 	for _, tt := range []struct {
 		input []int

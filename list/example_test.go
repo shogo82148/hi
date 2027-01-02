@@ -193,6 +193,27 @@ func ExampleFindLastIndex() {
 	// -1
 }
 
+func ExampleFlatten() {
+	l1 := list.New[int]()
+	l1.PushBack(1)
+	l1.PushBack(2)
+	l2 := list.New[int]()
+	l2.PushBack(3)
+
+	var nested list.List[*list.List[int]]
+	nested.PushBack(l1)
+	nested.PushBack(l2)
+
+	m := list.Flatten(&nested)
+	for e := m.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// 1
+	// 2
+	// 3
+}
+
 func ExampleHead() {
 	var l list.List[int]
 	fmt.Println(list.Head(&l).Valid())

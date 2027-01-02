@@ -127,7 +127,7 @@ func Slice[S ~[]T, T any](s S, start, stop, step int) S {
 }
 
 // Chain returns a slice of all elements from all slices.
-// It can also be used to flatten a slice of slices by one level: Chain(nested...).
+// To flatten a slice of slices, use [Flatten].
 func Chain[S ~[]T, T any](a ...S) []T {
 	return slices.Concat(a...)
 }
@@ -236,6 +236,12 @@ func FindLastIndex[T any](a []T, predicate func(index int, value T) bool) int {
 		}
 	}
 	return -1
+}
+
+// Flatten returns a slice of all elements from the slices in a.
+// It flattens a by one level.
+func Flatten[S ~[]T, T any](a []S) []T {
+	return slices.Concat(a...)
 }
 
 // Head returns the first element of a.

@@ -357,6 +357,18 @@ func FindLastIndex2[K, V any](seq iter.Seq2[K, V], f func(K, V) bool) int {
 	return last
 }
 
+// Flatten makes an iterator that returns all elements from the iterators in seqs.
+// It flattens seqs by one level. It is equivalent to [ChainFromIterables].
+func Flatten[T any](seqs iter.Seq[iter.Seq[T]]) iter.Seq[T] {
+	return ChainFromIterables(seqs)
+}
+
+// Flatten2 makes an iterator that returns all pairs from the iterators in seqs.
+// It flattens seqs by one level. It is equivalent to [ChainFromIterables2].
+func Flatten2[K, V any](seqs iter.Seq[iter.Seq2[K, V]]) iter.Seq2[K, V] {
+	return ChainFromIterables2(seqs)
+}
+
 // Head returns the first element of seq.
 // It returns [optional.None] if seq is empty.
 // It consumes at most one element of seq.

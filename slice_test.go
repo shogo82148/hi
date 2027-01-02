@@ -404,6 +404,34 @@ func TestFindLastIndex_Index(t *testing.T) {
 	}
 }
 
+func TestFlatten(t *testing.T) {
+	for _, tt := range []struct {
+		input [][]int
+		want  []int
+	}{
+		{[][]int{{1, 2, 3}, {4, 5, 6}}, []int{1, 2, 3, 4, 5, 6}},
+		{[][]int{{1}, nil, {}, {2, 3}}, []int{1, 2, 3}},
+		{[][]int{{}, nil}, nil},
+		{nil, nil},
+	} {
+		got := Flatten(tt.input)
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Flatten(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		if (got == nil) != (tt.want == nil) {
+			t.Errorf("Flatten(%v) = %#v, want %#v", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFlatten_OneLevel(t *testing.T) {
+	got := Flatten([][][]int{{{1}, {2, 3}}, {{4}}})
+	want := [][]int{{1}, {2, 3}, {4}}
+	if !slices.EqualFunc(got, want, slices.Equal[[]int]) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
 func TestHead(t *testing.T) {
 	for _, tt := range []struct {
 		input []int
