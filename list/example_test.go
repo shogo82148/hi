@@ -83,6 +83,24 @@ func ExampleWithout() {
 	// blue
 }
 
+func ExampleChain() {
+	var l1, l2 list.List[int]
+	l1.PushBack(1)
+	l1.PushBack(2)
+	l2.PushBack(3)
+	l2.PushBack(4)
+
+	m := list.Chain(&l1, &l2)
+	for e := m.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// 1
+	// 2
+	// 3
+	// 4
+}
+
 func ExampleDrop() {
 	var l list.List[int]
 	l.PushBack(1)

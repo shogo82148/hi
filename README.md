@@ -278,6 +278,14 @@ hi.Chain([]int{1, 2, 3}, []int{4, 5, 6})
 // []int{1, 2, 3, 4, 5, 6}
 ```
 
+It can also be used to flatten a slice of slices by one level:
+
+```go
+nested := [][]int{{1, 2}, {3}, {4, 5}}
+hi.Chain(nested...)
+// []int{1, 2, 3, 4, 5}
+```
+
 [Chain](https://pkg.go.dev/github.com/shogo82148/hi/it#Chain) on iterators:
 
 ```go
@@ -289,6 +297,19 @@ it.Chain2(
     it.SliceIter([]string{"null", "eins", "zwei"}),
 )
 // it.Zip([]int{0, 1, 2, 0, 1, 2}, []string{"zero", "one", "two", "null", "eins", "zwei"})
+```
+
+[ChainFromIterables](https://pkg.go.dev/github.com/shogo82148/hi/it#ChainFromIterables) flattens an iterator of iterators by one level:
+
+```go
+it.ChainFromIterables(it.SliceValues([]iter.Seq[int]{it.Range(3), it.Range(3)}))
+// it.SliceValues([]int{0, 1, 2, 0, 1, 2})
+```
+
+[Chain](https://pkg.go.dev/github.com/shogo82148/hi/list#Chain) on lists:
+
+```go
+list.Chain(l1, l2)
 ```
 
 ### Compress

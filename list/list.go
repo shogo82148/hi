@@ -269,6 +269,16 @@ func Without[T comparable](l *List[T], values ...T) *List[T] {
 	})
 }
 
+// Chain returns a new list of all elements from all lists.
+// The given lists are not modified. They must not be nil.
+func Chain[T any](lists ...*List[T]) *List[T] {
+	var ret List[T]
+	for _, l := range lists {
+		ret.PushBackList(l)
+	}
+	return &ret
+}
+
 // Drop returns a new list with the first n elements of l removed.
 // If n is greater than or equal to the length of l, it returns an empty list.
 // It panics if n is negative.

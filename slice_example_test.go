@@ -152,6 +152,13 @@ func ExampleSlice_negativeStep() {
 	// [4 3]
 }
 
+func ExampleChain_flatten() {
+	nested := [][]int{{1, 2}, {3}, {4, 5}}
+	fmt.Println(hi.Chain(nested...))
+	// Output:
+	// [1 2 3 4 5]
+}
+
 func ExampleChain() {
 	input1 := []int{1, 2, 3}
 	input2 := []int{4, 5, 6}

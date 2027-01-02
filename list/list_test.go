@@ -181,6 +181,63 @@ func TestWithout(t *testing.T) {
 	}
 }
 
+func TestChain(t *testing.T) {
+	collect := func(l *List[int]) []int {
+		var ret []int
+		for _, v := range l.Forward() {
+			ret = append(ret, v)
+		}
+		return ret
+	}
+
+	for _, tt := range []struct {
+		input [][]int
+		want  []int
+	}{
+		{[][]int{{1, 2, 3}, {4, 5, 6}}, []int{1, 2, 3, 4, 5, 6}},
+		{[][]int{{1}, nil, {2, 3}}, []int{1, 2, 3}},
+		{[][]int{nil, nil}, nil},
+		{nil, nil},
+	} {
+		var lists []*List[int]
+		for _, values := range tt.input {
+			var l List[int]
+			for _, v := range values {
+				l.PushBack(v)
+			}
+			lists = append(lists, &l)
+		}
+		got := Chain(lists...)
+		if !slices.Equal(collect(got), tt.want) {
+			t.Errorf("Chain(%v) = %v, want %v", tt.input, collect(got), tt.want)
+		}
+		if got.Len() != len(tt.want) {
+			t.Errorf("Chain(%v).Len() = %d, want %d", tt.input, got.Len(), len(tt.want))
+		}
+
+		// The inputs must not be modified, even if the result is.
+		got.PushBack(42)
+		for i, l := range lists {
+			if !slices.Equal(collect(l), tt.input[i]) {
+				t.Errorf("Chain changed lists[%d] to %v, want %v", i, collect(l), tt.input[i])
+			}
+		}
+	}
+}
+
+func TestChain_SameList(t *testing.T) {
+	var l List[int]
+	l.PushBack(1)
+	l.PushBack(2)
+	var got []int
+	for _, v := range Chain(&l, &l).Forward() {
+		got = append(got, v)
+	}
+	if want := []int{1, 2, 1, 2}; !slices.Equal(got, want) {
+		t.Errorf("Chain(l, l) = %v, want %v", got, want)
+	}
+}
+
 func TestDrop(t *testing.T) {
 	collect := func(l *List[int]) []int {
 		var ret []int

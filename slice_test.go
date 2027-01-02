@@ -157,6 +157,35 @@ func TestSampleN(t *testing.T) {
 	}
 }
 
+func TestChain(t *testing.T) {
+	for _, tt := range []struct {
+		input [][]int
+		want  []int
+	}{
+		{[][]int{{1, 2, 3}, {4, 5, 6}}, []int{1, 2, 3, 4, 5, 6}},
+		{[][]int{{1}, nil, {}, {2, 3}}, []int{1, 2, 3}},
+		{[][]int{{}, nil}, nil},
+		{nil, nil},
+	} {
+		got := Chain(tt.input...)
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Chain(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		if (got == nil) != (tt.want == nil) {
+			t.Errorf("Chain(%v) = %#v, want %#v", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestChain_NotAliased(t *testing.T) {
+	input := []int{1, 2, 3}
+	got := Chain(input)
+	got[0] = 42
+	if input[0] != 1 {
+		t.Errorf("modifying the result changed the input to %v", input)
+	}
+}
+
 func TestDrop(t *testing.T) {
 	input := []int{1, 2, 3}
 	for _, tt := range []struct {

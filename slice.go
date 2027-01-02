@@ -127,12 +127,9 @@ func Slice[S ~[]T, T any](s S, start, stop, step int) S {
 }
 
 // Chain returns a slice of all elements from all slices.
+// It can also be used to flatten a slice of slices by one level: Chain(nested...).
 func Chain[S ~[]T, T any](a ...S) []T {
-	var ret []T
-	for _, v := range a {
-		ret = append(ret, v...)
-	}
-	return ret
+	return slices.Concat(a...)
 }
 
 // Compress makes a slice of the elements in a for which the corresponding element in selectors is true.
