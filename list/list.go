@@ -6,6 +6,8 @@
 // It is re-implementation of [container/list] with generics.
 package list
 
+import "github.com/shogo82148/hi/sets"
+
 //go:generate ./generate-zip.pl
 //go:generate ./generate-unzip.pl
 
@@ -253,6 +255,15 @@ func FilterFalse[T any](l *List[T], f func(index int, value T) bool) *List[T] {
 		}
 	}
 	return &ret
+}
+
+// Without returns a new list with all occurrences of values removed from l.
+// It preserves the order and duplicates of the remaining elements.
+func Without[T comparable](l *List[T], values ...T) *List[T] {
+	excluded := sets.New(values...)
+	return FilterFalse(l, func(_ int, v T) bool {
+		return excluded.Contains(v)
+	})
 }
 
 // Count counts the number of elements in the collection that compare equal to value.
