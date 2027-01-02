@@ -310,6 +310,25 @@ it.Compress2(it.SliceIter([]string{"zero", "one", "two"}), it.SliceValues([]bool
 // it.Zip(it.SliceValues([]int{0, 2}), it.SliceValues([]string{"zero", "two"}))
 ```
 
+### Drop
+
+[Drop](https://pkg.go.dev/github.com/shogo82148/hi#Drop) returns a new slice with the first n elements removed.
+
+```go
+hi.Drop([]int{1, 2, 3, 4, 5}, 2)
+// []int{3, 4, 5}
+```
+
+[Drop](https://pkg.go.dev/github.com/shogo82148/hi/it#Drop) on iterators:
+
+```go
+it.Drop(it.Range(5), 2)
+// it.SliceValues([]int{2, 3, 4})
+
+it.Drop2(it.SliceIter([]string{"zero", "one", "two"}), 1)
+// it.Zip(it.SliceValues([]int{1, 2}), it.SliceValues([]string{"one", "two"}))
+```
+
 ### DropWhile
 
 [DropWhile](https://pkg.go.dev/github.com/shogo82148/hi#DropWhile) returns a slice of the remaining elements after dropping the longest prefix of elements that satisfy predicate.

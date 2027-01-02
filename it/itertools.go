@@ -189,6 +189,48 @@ func Compress2[K, V any](data iter.Seq2[K, V], selectors iter.Seq[bool]) iter.Se
 	}
 }
 
+// Drop makes an iterator that skips the first n elements of seq and returns the rest.
+// If seq has n or fewer elements, the iterator yields nothing.
+// It panics if n is negative.
+func Drop[T any](seq iter.Seq[T], n int) iter.Seq[T] {
+	if n < 0 {
+		panic("it: n must be non-negative")
+	}
+	return func(yield func(T) bool) {
+		remaining := n
+		for v := range seq {
+			if remaining > 0 {
+				remaining--
+				continue
+			}
+			if !yield(v) {
+				break
+			}
+		}
+	}
+}
+
+// Drop2 makes an iterator that skips the first n pairs of seq and returns the rest.
+// If seq has n or fewer pairs, the iterator yields nothing.
+// It panics if n is negative.
+func Drop2[K, V any](seq iter.Seq2[K, V], n int) iter.Seq2[K, V] {
+	if n < 0 {
+		panic("it: n must be non-negative")
+	}
+	return func(yield func(K, V) bool) {
+		remaining := n
+		for k, v := range seq {
+			if remaining > 0 {
+				remaining--
+				continue
+			}
+			if !yield(k, v) {
+				break
+			}
+		}
+	}
+}
+
 // DropWhile makes an iterator that drops elements from the iterable as long as the predicate is true;
 // afterwards, returns every element.
 func DropWhile[T any](seq iter.Seq[T], f func(T) bool) iter.Seq[T] {

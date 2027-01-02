@@ -224,6 +224,27 @@ func ExampleCompress2() {
 	// 2: two
 }
 
+func ExampleDrop() {
+	for v := range it.Drop(it.Range(5), 2) {
+		fmt.Println(v)
+	}
+
+	// Output:
+	// 2
+	// 3
+	// 4
+}
+
+func ExampleDrop2() {
+	for k, v := range it.Drop2(it.SliceIter([]string{"zero", "one", "two"}), 1) {
+		fmt.Printf("%d: %s\n", k, v)
+	}
+
+	// Output:
+	// 1: one
+	// 2: two
+}
+
 func ExampleDropWhile() {
 	seq := it.DropWhile(
 		it.SliceValues([]int{1, 4, 6, 4, 1}),

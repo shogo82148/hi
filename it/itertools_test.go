@@ -3,6 +3,7 @@ package it
 import (
 	"iter"
 	"reflect"
+	"slices"
 	"testing"
 )
 
@@ -210,4 +211,108 @@ func BenchmarkTee2(b *testing.B) {
 	if i != b.N {
 		b.Errorf("got %d, want %d", i, b.N)
 	}
+}
+
+func TestDrop(t *testing.T) {
+	input := []int{1, 2, 3}
+	for _, tt := range []struct {
+		input []int
+		n     int
+		want  []int
+	}{
+		{input, 0, input},
+		{input, 1, []int{2, 3}},
+		{input, 3, nil},
+		{input, 4, nil},
+		{nil, 0, nil},
+		{nil, 1, nil},
+	} {
+		seq := Drop(SliceValues(tt.input), tt.n)
+		// The iterator must be reusable.
+		for range 2 {
+			got := slices.Collect(seq)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Drop(%v, %d) = %v, want %v", tt.input, tt.n, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestDrop_Break(t *testing.T) {
+	var got []int
+	// Cycle is infinite, so this also checks that Drop is lazy.
+	for v := range Drop(Cycle(Range(3)), 4) {
+		got = append(got, v)
+		if len(got) == 3 {
+			break
+		}
+	}
+	want := []int{1, 2, 0}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestDrop_Negative(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("want panic, but not")
+		}
+	}()
+	Drop(Range(3), -1)
+}
+
+func TestDrop2(t *testing.T) {
+	input := []string{"zero", "one", "two"}
+	for _, tt := range []struct {
+		input      []string
+		n          int
+		wantKeys   []int
+		wantValues []string
+	}{
+		{input, 0, []int{0, 1, 2}, input},
+		{input, 1, []int{1, 2}, []string{"one", "two"}},
+		{input, 3, nil, nil},
+		{input, 4, nil, nil},
+		{nil, 0, nil, nil},
+		{nil, 1, nil, nil},
+	} {
+		seq := Drop2(SliceIter(tt.input), tt.n)
+		// The iterator must be reusable.
+		for range 2 {
+			var keys []int
+			var values []string
+			for k, v := range seq {
+				keys = append(keys, k)
+				values = append(values, v)
+			}
+			if !slices.Equal(keys, tt.wantKeys) || !slices.Equal(values, tt.wantValues) {
+				t.Errorf("Drop2(%v, %d) = %v, %v, want %v, %v", tt.input, tt.n, keys, values, tt.wantKeys, tt.wantValues)
+			}
+		}
+	}
+}
+
+func TestDrop2_Break(t *testing.T) {
+	var got []int
+	// Cycle2 is infinite, so this also checks that Drop2 is lazy.
+	for k := range Drop2(Cycle2(SliceIter([]string{"zero", "one", "two"})), 4) {
+		got = append(got, k)
+		if len(got) == 3 {
+			break
+		}
+	}
+	want := []int{1, 2, 0}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestDrop2_Negative(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("want panic, but not")
+		}
+	}()
+	Drop2(SliceIter([]int{1, 2, 3}), -1)
 }
