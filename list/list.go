@@ -266,6 +266,27 @@ func Without[T comparable](l *List[T], values ...T) *List[T] {
 	})
 }
 
+// Drop returns a new list with the first n elements of l removed.
+// If n is greater than or equal to the length of l, it returns an empty list.
+// It panics if n is negative.
+func Drop[T any](l *List[T], n int) *List[T] {
+	if n < 0 {
+		panic("list: n must be non-negative")
+	}
+	var ret List[T]
+	if n >= l.Len() {
+		return &ret
+	}
+	e := l.Front()
+	for range n {
+		e = e.Next()
+	}
+	for ; e != nil; e = e.Next() {
+		ret.PushBack(e.Value)
+	}
+	return &ret
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int

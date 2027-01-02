@@ -181,6 +181,12 @@ func ExampleCompress() {
 	// 5
 }
 
+func ExampleDrop() {
+	fmt.Println(hi.Drop([]int{1, 2, 3, 4, 5}, 2))
+	// Output:
+	// [3 4 5]
+}
+
 func ExampleDropWhile() {
 	input := []int{1, 4, 6, 4, 1}
 	output := hi.DropWhile(input, func(_, v int) bool {
