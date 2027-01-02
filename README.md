@@ -231,6 +231,9 @@ even := it.Filter(it.Range(5), func(v int) bool {
 ```go
 hi.Without([]int{2, 1, 3, 2, 4, 3}, 1, 2)
 // []int{3, 4, 3}
+
+it.Without(it.SliceValues([]int{2, 1, 3, 2, 4, 3}), 1, 2)
+// it.SliceValues([]int{3, 4, 3})
 ```
 
 ### Chunk

@@ -596,6 +596,17 @@ func ExampleFilter() {
 	// 4
 }
 
+func ExampleWithout() {
+	seq := it.Without(it.SliceValues([]int{2, 1, 3, 2, 4, 3}), 1, 2)
+	for v := range seq {
+		fmt.Println(v)
+	}
+	// Output:
+	// 3
+	// 4
+	// 3
+}
+
 func ExampleGroupBy() {
 	seq := it.GroupBy(it.Range(5), func(v int) int {
 		return v % 2
