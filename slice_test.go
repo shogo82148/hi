@@ -313,3 +313,33 @@ func TestFill(t *testing.T) {
 		}
 	}
 }
+
+func TestFindIndex(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  int
+	}{
+		{[]int{5, 1, 6}, 0},
+		{[]int{1, 5, 6}, 1},
+		{[]int{1, 2, 5}, 2},
+		{[]int{1, 2, 3}, -1},
+		{[]int{}, -1},
+		{nil, -1},
+	} {
+		got := FindIndex(tt.input, func(_, v int) bool { return v >= 5 })
+		if got != tt.want {
+			t.Errorf("FindIndex(%v) = %d, want %d", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFindIndex_Index(t *testing.T) {
+	var indexes []int
+	FindIndex([]int{1, 2, 5, 6}, func(i, v int) bool {
+		indexes = append(indexes, i)
+		return v >= 5
+	})
+	if want := []int{0, 1, 2}; !slices.Equal(indexes, want) {
+		t.Errorf("got %v, want %v", indexes, want)
+	}
+}

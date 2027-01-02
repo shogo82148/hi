@@ -217,6 +217,18 @@ func clampIndex(i, n int) int {
 	return min(max(i, 0), n)
 }
 
+// FindIndex returns the index of the first element of a that satisfies predicate.
+// It returns -1 if no element satisfies predicate.
+// predicate is not called again once it returns true.
+func FindIndex[T any](a []T, predicate func(index int, value T) bool) int {
+	for i, v := range a {
+		if predicate(i, v) {
+			return i
+		}
+	}
+	return -1
+}
+
 // Pairwise makes a slice of all adjacent pairs of elements.
 func Pairwise[S ~[]T, T any](a S) []tuple.Tuple2[T, T] {
 	if len(a) < 2 {

@@ -233,3 +233,60 @@ func TestSampleN2(t *testing.T) {
 		}
 	}
 }
+
+func TestFindIndex(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  int
+	}{
+		{[]int{5, 1, 6}, 0},
+		{[]int{1, 5, 6}, 1},
+		{[]int{1, 2, 5}, 2},
+		{[]int{1, 2, 3}, -1},
+		{[]int{}, -1},
+		{nil, -1},
+	} {
+		got := FindIndex(SliceValues(tt.input), func(v int) bool { return v >= 5 })
+		if got != tt.want {
+			t.Errorf("FindIndex(%v) = %d, want %d", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFindIndex_Infinite(t *testing.T) {
+	// Cycle is infinite, so this checks that FindIndex stops at the first match.
+	got := FindIndex(Cycle(Range(3)), func(v int) bool { return v == 2 })
+	if got != 2 {
+		t.Errorf("got %d, want 2", got)
+	}
+}
+
+func TestFindIndex2(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  int
+	}{
+		{[]int{5, 1, 6}, 0},
+		{[]int{1, 5, 6}, 1},
+		{[]int{1, 2, 5}, 2},
+		{[]int{1, 2, 3}, -1},
+		{[]int{}, -1},
+		{nil, -1},
+	} {
+		// Use keys that differ from the positions.
+		seq := Map2(SliceIter(tt.input), func(i, v int) (int, int) { return i + 100, v })
+		got := FindIndex2(seq, func(k, v int) bool { return k >= 100 && v >= 5 })
+		if got != tt.want {
+			t.Errorf("FindIndex2(%v) = %d, want %d", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFindIndex2_Infinite(t *testing.T) {
+	// Cycle2 is infinite, so this checks that FindIndex2 stops at the first match.
+	seq := Cycle2(SliceIter([]string{"a", "b", "c"}))
+	got := FindIndex2(seq, func(k int, v string) bool { return k == 2 && v == "c" })
+	if got != 2 {
+		t.Errorf("got %d, want 2", got)
+	}
+}

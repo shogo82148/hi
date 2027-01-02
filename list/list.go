@@ -339,6 +339,18 @@ func clampIndex(i, n int) int {
 	return min(max(i, 0), n)
 }
 
+// FindIndex returns the index of the first element of l that satisfies f.
+// It returns -1 if no element satisfies f.
+// f is not called again once it returns true.
+func FindIndex[T any](l *List[T], f func(index int, value T) bool) int {
+	for i, e := 0, l.Front(); e != nil; i, e = i+1, e.Next() {
+		if f(i, e.Value) {
+			return i
+		}
+	}
+	return -1
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int
