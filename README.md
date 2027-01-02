@@ -542,6 +542,32 @@ it.Flatten2(it.SliceValues([]iter.Seq2[int, string]{
 list.Flatten(l)
 ```
 
+### FromPairs
+
+[FromPairs](https://pkg.go.dev/github.com/shogo82148/hi#FromPairs) returns a map made from key-value pairs.
+If there are duplicate keys, the last one wins.
+
+```go
+hi.FromPairs([]tuple.Tuple2[string, int]{tuple.New2("one", 1), tuple.New2("two", 2)})
+// map[string]int{"one": 1, "two": 2}
+```
+
+[FromPairs](https://pkg.go.dev/github.com/shogo82148/hi/it#FromPairs) on iterators:
+
+```go
+it.FromPairs(it.Zip2(it.SliceValues([]string{"one", "two"}), it.SliceValues([]int{1, 2})))
+// map[string]int{"one": 1, "two": 2}
+
+it.FromPairs2(it.SliceIter([]string{"zero", "one", "two"}))
+// map[int]string{0: "zero", 1: "one", 2: "two"}
+```
+
+[FromPairs](https://pkg.go.dev/github.com/shogo82148/hi/list#FromPairs) on lists:
+
+```go
+list.FromPairs(l)
+```
+
 ### Head
 
 [Head](https://pkg.go.dev/github.com/shogo82148/hi#Head) returns the first element of a slice, or `optional.None` if the slice is empty.

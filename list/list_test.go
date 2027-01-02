@@ -2,11 +2,13 @@ package list
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"slices"
 	"testing"
 
 	"github.com/shogo82148/hi/optional"
+	"github.com/shogo82148/hi/tuple"
 )
 
 func checkListLen[T any](t *testing.T, l *List[T], len int) bool {
@@ -593,6 +595,36 @@ func TestFlatten(t *testing.T) {
 				t.Errorf("Flatten changed the list %d to %v, want %v", i, collect(l), tt.input[i])
 			}
 			i++
+		}
+	}
+}
+
+func TestFromPairs(t *testing.T) {
+	for _, tt := range []struct {
+		input []tuple.Tuple2[string, int]
+		want  map[string]int
+	}{
+		{
+			[]tuple.Tuple2[string, int]{tuple.New2("a", 1), tuple.New2("b", 2)},
+			map[string]int{"a": 1, "b": 2},
+		},
+		// The last value wins for duplicate keys.
+		{
+			[]tuple.Tuple2[string, int]{tuple.New2("a", 1), tuple.New2("b", 2), tuple.New2("a", 3)},
+			map[string]int{"a": 3, "b": 2},
+		},
+		{nil, map[string]int{}},
+	} {
+		var l List[tuple.Tuple2[string, int]]
+		for _, v := range tt.input {
+			l.PushBack(v)
+		}
+		got := FromPairs(&l)
+		if got == nil {
+			t.Errorf("FromPairs(%v) = nil, want a non-nil map", tt.input)
+		}
+		if !maps.Equal(got, tt.want) {
+			t.Errorf("FromPairs(%v) = %v, want %v", tt.input, got, tt.want)
 		}
 	}
 }

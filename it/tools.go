@@ -3,6 +3,7 @@ package it
 import (
 	"cmp"
 	"iter"
+	"maps"
 	"math/rand/v2"
 
 	"github.com/shogo82148/hi"
@@ -395,6 +396,21 @@ func Flatten[T any](seqs iter.Seq[iter.Seq[T]]) iter.Seq[T] {
 // It flattens seqs by one level. It is equivalent to [ChainFromIterables2].
 func Flatten2[K, V any](seqs iter.Seq[iter.Seq2[K, V]]) iter.Seq2[K, V] {
 	return ChainFromIterables2(seqs)
+}
+
+// FromPairs returns a map made from the key-value pairs in seq.
+// The first value of each pair is the key, and the second is the value.
+// If seq has duplicate keys, the last one wins.
+// It always returns a non-nil map.
+func FromPairs[K comparable, V any](seq iter.Seq[tuple.Tuple2[K, V]]) map[K]V {
+	return maps.Collect(KeyValues(seq))
+}
+
+// FromPairs2 returns a map made from the key-value pairs in seq.
+// If seq has duplicate keys, the last one wins.
+// It always returns a non-nil map. It is equivalent to [maps.Collect].
+func FromPairs2[K comparable, V any](seq iter.Seq2[K, V]) map[K]V {
+	return maps.Collect(seq)
 }
 
 // Head returns the first element of seq.
