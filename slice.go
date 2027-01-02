@@ -158,6 +158,17 @@ func Drop[S ~[]T, T any](a S, n int) S {
 	return slices.Clone(a[min(n, len(a)):])
 }
 
+// DropRight returns a new slice with the last n elements of a removed.
+// If n is greater than or equal to the length of a, it returns an empty slice.
+// It returns nil if a is nil.
+// It panics if n is negative.
+func DropRight[S ~[]T, T any](a S, n int) S {
+	if n < 0 {
+		panic("n must be non-negative")
+	}
+	return slices.Clone(a[:max(len(a)-n, 0)])
+}
+
 // DropWhile returns a slice of the remaining elements after dropping the longest prefix of elements that satisfy predicate.
 // If all elements satisfy predicate, it returns an empty slice.
 // It returns nil if a is nil.

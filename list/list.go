@@ -287,6 +287,22 @@ func Drop[T any](l *List[T], n int) *List[T] {
 	return &ret
 }
 
+// DropRight returns a new list with the last n elements of l removed.
+// If n is greater than or equal to the length of l, it returns an empty list.
+// It panics if n is negative.
+func DropRight[T any](l *List[T], n int) *List[T] {
+	if n < 0 {
+		panic("list: n must be non-negative")
+	}
+	var ret List[T]
+	e := l.Front()
+	for range l.Len() - n {
+		ret.PushBack(e.Value)
+		e = e.Next()
+	}
+	return &ret
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int

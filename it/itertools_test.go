@@ -2,6 +2,7 @@ package it
 
 import (
 	"iter"
+	"math"
 	"reflect"
 	"slices"
 	"testing"
@@ -315,4 +316,112 @@ func TestDrop2_Negative(t *testing.T) {
 		}
 	}()
 	Drop2(SliceIter([]int{1, 2, 3}), -1)
+}
+
+func TestDropRight(t *testing.T) {
+	input := []int{1, 2, 3}
+	for _, tt := range []struct {
+		input []int
+		n     int
+		want  []int
+	}{
+		{input, 0, input},
+		{input, 1, []int{1, 2}},
+		{input, 2, []int{1}},
+		{input, 3, nil},
+		{input, 4, nil},
+		{input, math.MaxInt, nil},
+		{nil, 0, nil},
+		{nil, 1, nil},
+	} {
+		seq := DropRight(SliceValues(tt.input), tt.n)
+		// The iterator must be reusable.
+		for range 2 {
+			got := slices.Collect(seq)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("DropRight(%v, %d) = %v, want %v", tt.input, tt.n, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestDropRight_Break(t *testing.T) {
+	var got []int
+	// Cycle is infinite, so this also checks that DropRight is lazy.
+	for v := range DropRight(Cycle(Range(3)), 4) {
+		got = append(got, v)
+		if len(got) == 5 {
+			break
+		}
+	}
+	want := []int{0, 1, 2, 0, 1}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestDropRight_Negative(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("want panic, but not")
+		}
+	}()
+	DropRight(Range(3), -1)
+}
+
+func TestDropRight2(t *testing.T) {
+	input := []string{"zero", "one", "two"}
+	for _, tt := range []struct {
+		input      []string
+		n          int
+		wantKeys   []int
+		wantValues []string
+	}{
+		{input, 0, []int{0, 1, 2}, input},
+		{input, 1, []int{0, 1}, []string{"zero", "one"}},
+		{input, 2, []int{0}, []string{"zero"}},
+		{input, 3, nil, nil},
+		{input, 4, nil, nil},
+		{input, math.MaxInt, nil, nil},
+		{nil, 0, nil, nil},
+		{nil, 1, nil, nil},
+	} {
+		seq := DropRight2(SliceIter(tt.input), tt.n)
+		// The iterator must be reusable.
+		for range 2 {
+			var keys []int
+			var values []string
+			for k, v := range seq {
+				keys = append(keys, k)
+				values = append(values, v)
+			}
+			if !slices.Equal(keys, tt.wantKeys) || !slices.Equal(values, tt.wantValues) {
+				t.Errorf("DropRight2(%v, %d) = %v, %v, want %v, %v", tt.input, tt.n, keys, values, tt.wantKeys, tt.wantValues)
+			}
+		}
+	}
+}
+
+func TestDropRight2_Break(t *testing.T) {
+	var got []int
+	// Cycle2 is infinite, so this also checks that DropRight2 is lazy.
+	for k := range DropRight2(Cycle2(SliceIter([]string{"zero", "one", "two"})), 4) {
+		got = append(got, k)
+		if len(got) == 5 {
+			break
+		}
+	}
+	want := []int{0, 1, 2, 0, 1}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestDropRight2_Negative(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("want panic, but not")
+		}
+	}()
+	DropRight2(SliceIter([]int{1, 2, 3}), -1)
 }

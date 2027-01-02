@@ -231,6 +231,69 @@ func Drop2[K, V any](seq iter.Seq2[K, V], n int) iter.Seq2[K, V] {
 	}
 }
 
+// DropRight makes an iterator that returns the elements of seq except for the last n.
+// If seq has n or fewer elements, the iterator yields nothing.
+// It buffers up to n elements, so each element is yielded only after
+// n more elements have been read from seq.
+// It panics if n is negative.
+func DropRight[T any](seq iter.Seq[T], n int) iter.Seq[T] {
+	if n < 0 {
+		panic("it: n must be non-negative")
+	}
+	if n == 0 {
+		return seq
+	}
+	return func(yield func(T) bool) {
+		// buf is a ring buffer holding the last n elements; buf[i] is the oldest one once it is full.
+		// It grows on demand because n may be much larger than the length of seq.
+		var buf []T
+		var i int
+		for v := range seq {
+			if len(buf) < n {
+				buf = append(buf, v)
+				continue
+			}
+			oldest := buf[i]
+			buf[i] = v
+			i = (i + 1) % n
+			if !yield(oldest) {
+				break
+			}
+		}
+	}
+}
+
+// DropRight2 makes an iterator that returns the pairs of seq except for the last n.
+// If seq has n or fewer pairs, the iterator yields nothing.
+// It buffers up to n pairs, so each pair is yielded only after
+// n more pairs have been read from seq.
+// It panics if n is negative.
+func DropRight2[K, V any](seq iter.Seq2[K, V], n int) iter.Seq2[K, V] {
+	if n < 0 {
+		panic("it: n must be non-negative")
+	}
+	if n == 0 {
+		return seq
+	}
+	return func(yield func(K, V) bool) {
+		// See DropRight for how the ring buffer works.
+		var buf []tuple.Tuple2[K, V]
+		var i int
+		for k, v := range seq {
+			if len(buf) < n {
+				buf = append(buf, tuple.New2(k, v))
+				continue
+			}
+			oldest := buf[i]
+			buf[i] = tuple.New2(k, v)
+			i = (i + 1) % n
+			if !yield(oldest.Get()) {
+				break
+			}
+		}
+	}
+}
+
 // DropWhile makes an iterator that drops elements from the iterable as long as the predicate is true;
 // afterwards, returns every element.
 func DropWhile[T any](seq iter.Seq[T], f func(T) bool) iter.Seq[T] {

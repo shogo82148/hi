@@ -1,6 +1,7 @@
 package list
 
 import (
+	"math"
 	"slices"
 	"testing"
 )
@@ -226,4 +227,56 @@ func TestDrop_Negative(t *testing.T) {
 		}
 	}()
 	Drop(New[int](), -1)
+}
+
+func TestDropRight(t *testing.T) {
+	collect := func(l *List[int]) []int {
+		var ret []int
+		for _, v := range l.Forward() {
+			ret = append(ret, v)
+		}
+		return ret
+	}
+
+	input := []int{1, 2, 3}
+	for _, tt := range []struct {
+		input []int
+		n     int
+		want  []int
+	}{
+		{input, 0, input},
+		{input, 1, []int{1, 2}},
+		{input, 2, []int{1}},
+		{input, 3, nil},
+		{input, 4, nil},
+		{input, math.MaxInt, nil},
+		{nil, 0, nil},
+		{nil, 1, nil},
+	} {
+		var l List[int]
+		for _, v := range tt.input {
+			l.PushBack(v)
+		}
+
+		ret := DropRight(&l, tt.n)
+		if got := collect(ret); !slices.Equal(got, tt.want) {
+			t.Errorf("DropRight(%v, %d) = %v, want %v", tt.input, tt.n, got, tt.want)
+		}
+		checkListLen(t, ret, len(tt.want))
+
+		// The result must be independent of the input.
+		ret.PushBack(-1)
+		if got := collect(&l); !slices.Equal(got, tt.input) {
+			t.Errorf("DropRight(%v, %d) changed the input to %v", tt.input, tt.n, got)
+		}
+	}
+}
+
+func TestDropRight_Negative(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("want panic, but not")
+		}
+	}()
+	DropRight(New[int](), -1)
 }

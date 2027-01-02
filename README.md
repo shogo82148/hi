@@ -329,6 +329,25 @@ it.Drop2(it.SliceIter([]string{"zero", "one", "two"}), 1)
 // it.Zip(it.SliceValues([]int{1, 2}), it.SliceValues([]string{"one", "two"}))
 ```
 
+### DropRight
+
+[DropRight](https://pkg.go.dev/github.com/shogo82148/hi#DropRight) returns a new slice with the last n elements removed.
+
+```go
+hi.DropRight([]int{1, 2, 3, 4, 5}, 2)
+// []int{1, 2, 3}
+```
+
+[DropRight](https://pkg.go.dev/github.com/shogo82148/hi/it#DropRight) on iterators:
+
+```go
+it.DropRight(it.Range(5), 2)
+// it.SliceValues([]int{0, 1, 2})
+
+it.DropRight2(it.SliceIter([]string{"zero", "one", "two"}), 1)
+// it.Zip(it.SliceValues([]int{0, 1}), it.SliceValues([]string{"zero", "one"}))
+```
+
 ### DropWhile
 
 [DropWhile](https://pkg.go.dev/github.com/shogo82148/hi#DropWhile) returns a slice of the remaining elements after dropping the longest prefix of elements that satisfy predicate.
