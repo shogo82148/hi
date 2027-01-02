@@ -439,6 +439,35 @@ it.FindIndex2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { return v
 list.FindIndex(l, func(_, v int) bool { return v > 3 })
 ```
 
+### FindLastIndex
+
+[FindLastIndex](https://pkg.go.dev/github.com/shogo82148/hi#FindLastIndex) returns the index of the last element that satisfies predicate, or -1 if there is no such element.
+
+```go
+hi.FindLastIndex([]int{1, 4, 6, 4, 1}, func(_, v int) bool { return v > 3 })
+// 3
+
+hi.FindLastIndex([]int{1, 4, 6, 4, 1}, func(_, v int) bool { return v > 6 })
+// -1
+```
+
+[FindLastIndex](https://pkg.go.dev/github.com/shogo82148/hi/it#FindLastIndex) on iterators:
+
+```go
+it.FindLastIndex(it.SliceValues([]int{1, 4, 6, 4, 1}), func(v int) bool { return v > 3 })
+// 3
+
+// FindLastIndex2 returns the position in the iteration order, not the key.
+it.FindLastIndex2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { return v > 3 })
+// 3
+```
+
+[FindLastIndex](https://pkg.go.dev/github.com/shogo82148/hi/list#FindLastIndex) on lists:
+
+```go
+list.FindLastIndex(l, func(_, v int) bool { return v > 3 })
+```
+
 ### Pairwise
 
 [Pairwise](https://pkg.go.dev/github.com/shogo82148/hi#Pairwise) makes a slice of all adjacent pairs of elements.

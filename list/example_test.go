@@ -162,6 +162,19 @@ func ExampleFindIndex() {
 	// -1
 }
 
+func ExampleFindLastIndex() {
+	var l list.List[int]
+	l.PushBack(4)
+	l.PushBack(6)
+	l.PushBack(1)
+
+	fmt.Println(list.FindLastIndex(&l, func(_, v int) bool { return v > 3 }))
+	fmt.Println(list.FindLastIndex(&l, func(_, v int) bool { return v > 6 }))
+	// Output:
+	// 1
+	// -1
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)

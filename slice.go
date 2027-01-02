@@ -229,6 +229,18 @@ func FindIndex[T any](a []T, predicate func(index int, value T) bool) int {
 	return -1
 }
 
+// FindLastIndex returns the index of the last element of a that satisfies predicate.
+// It returns -1 if no element satisfies predicate.
+// It searches from the end of a, and predicate is not called again once it returns true.
+func FindLastIndex[T any](a []T, predicate func(index int, value T) bool) int {
+	for i := len(a) - 1; i >= 0; i-- {
+		if predicate(i, a[i]) {
+			return i
+		}
+	}
+	return -1
+}
+
 // Pairwise makes a slice of all adjacent pairs of elements.
 func Pairwise[S ~[]T, T any](a S) []tuple.Tuple2[T, T] {
 	if len(a) < 2 {

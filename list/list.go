@@ -351,6 +351,18 @@ func FindIndex[T any](l *List[T], f func(index int, value T) bool) int {
 	return -1
 }
 
+// FindLastIndex returns the index of the last element of l that satisfies f.
+// It returns -1 if no element satisfies f.
+// It searches from the back of l, and f is not called again once it returns true.
+func FindLastIndex[T any](l *List[T], f func(index int, value T) bool) int {
+	for i, e := l.Len()-1, l.Back(); e != nil; i, e = i-1, e.Prev() {
+		if f(i, e.Value) {
+			return i
+		}
+	}
+	return -1
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int

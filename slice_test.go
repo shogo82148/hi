@@ -343,3 +343,33 @@ func TestFindIndex_Index(t *testing.T) {
 		t.Errorf("got %v, want %v", indexes, want)
 	}
 }
+
+func TestFindLastIndex(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  int
+	}{
+		{[]int{5, 1, 6}, 2},
+		{[]int{5, 6, 1}, 1},
+		{[]int{5, 1, 2}, 0},
+		{[]int{1, 2, 3}, -1},
+		{[]int{}, -1},
+		{nil, -1},
+	} {
+		got := FindLastIndex(tt.input, func(_, v int) bool { return v >= 5 })
+		if got != tt.want {
+			t.Errorf("FindLastIndex(%v) = %d, want %d", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFindLastIndex_Index(t *testing.T) {
+	var indexes []int
+	FindLastIndex([]int{5, 6, 1, 2}, func(i, v int) bool {
+		indexes = append(indexes, i)
+		return v >= 5
+	})
+	if want := []int{3, 2, 1}; !slices.Equal(indexes, want) {
+		t.Errorf("got %v, want %v", indexes, want)
+	}
+}
