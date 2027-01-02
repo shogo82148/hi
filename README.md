@@ -918,3 +918,18 @@ s := it.SampleN2(it.SliceIter([]string{"zero", "one", "two", "three", "four"}), 
 p := hi.Ptr("hello")
 // *p = "hello"
 ```
+
+### Before
+
+[Before](https://pkg.go.dev/github.com/shogo82148/hi#Before) returns a function that invokes `f` while it is called less than `n` times. [BeforeValue](https://pkg.go.dev/github.com/shogo82148/hi#BeforeValue) and [BeforeValues](https://pkg.go.dev/github.com/shogo82148/hi#BeforeValues) return the result(s) of the last invocation on subsequent calls.
+
+```go
+count := 0
+f := hi.BeforeValue(3, func() int {
+    count++
+    return count * 10
+})
+f() // 10
+f() // 20
+f() // 20
+```

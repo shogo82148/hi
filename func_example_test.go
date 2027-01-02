@@ -47,3 +47,56 @@ func ExampleNegate2_filter() {
 	// Output:
 	// [1 2 3]
 }
+
+func ExampleBefore() {
+	count := 0
+	f := hi.Before(3, func() {
+		count++
+	})
+
+	for range 5 {
+		f()
+	}
+	fmt.Println(count)
+
+	// Output:
+	// 2
+}
+
+func ExampleBeforeValue() {
+	count := 0
+	f := hi.BeforeValue(3, func() int {
+		count++
+		return count * 10
+	})
+
+	for range 5 {
+		fmt.Println(f())
+	}
+
+	// Output:
+	// 10
+	// 20
+	// 20
+	// 20
+	// 20
+}
+
+func ExampleBeforeValues() {
+	count := 0
+	f := hi.BeforeValues(3, func() (int, string) {
+		count++
+		return count, fmt.Sprintf("call-%d", count)
+	})
+
+	for range 4 {
+		n, label := f()
+		fmt.Println(n, label)
+	}
+
+	// Output:
+	// 1 call-1
+	// 2 call-2
+	// 2 call-2
+	// 2 call-2
+}
