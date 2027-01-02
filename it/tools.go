@@ -447,7 +447,9 @@ func IndexOf[T comparable](seq iter.Seq[T], value T) int {
 // Values that are not equal to themselves, such as NaN, are never included.
 //
 // When the iteration starts, it reads all iterators but the first to the end, so they must be finite.
-// The first iterator is read lazily, and only until all the common values have been yielded.
+// The first iterator is read lazily. The iteration stops early only when every value
+// that is included in all of the other iterators has been yielded.
+// If the first iterator is infinite and never yields one of those values, the iteration never ends.
 func Intersection[T comparable](seqs ...iter.Seq[T]) iter.Seq[T] {
 	return func(yield func(T) bool) {
 		switch len(seqs) {
