@@ -254,6 +254,18 @@ func Flatten[S ~[]T, T any](a []S) []T {
 	return slices.Concat(a...)
 }
 
+// FromPairs returns a map made from the key-value pairs in a.
+// The first value of each pair is the key, and the second is the value.
+// If a has duplicate keys, the last one wins.
+// It always returns a non-nil map.
+func FromPairs[S ~[]tuple.Tuple2[K, V], K comparable, V any](a S) map[K]V {
+	ret := make(map[K]V, len(a))
+	for _, kv := range a {
+		ret[kv.V1] = kv.V2
+	}
+	return ret
+}
+
 // Head returns the first element of a.
 // It returns [optional.None] if a is empty.
 func Head[S ~[]T, T any](a S) optional.Optional[T] {

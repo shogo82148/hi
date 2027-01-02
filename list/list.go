@@ -9,6 +9,7 @@ package list
 import (
 	"github.com/shogo82148/hi/optional"
 	"github.com/shogo82148/hi/sets"
+	"github.com/shogo82148/hi/tuple"
 )
 
 //go:generate ./generate-zip.pl
@@ -395,6 +396,18 @@ func Flatten[T any](l *List[*List[T]]) *List[T] {
 		ret.PushBackList(e.Value)
 	}
 	return &ret
+}
+
+// FromPairs returns a map made from the key-value pairs in l.
+// The first value of each pair is the key, and the second is the value.
+// If l has duplicate keys, the last one wins.
+// It always returns a non-nil map.
+func FromPairs[K comparable, V any](l *List[tuple.Tuple2[K, V]]) map[K]V {
+	ret := make(map[K]V, l.Len())
+	for e := l.Front(); e != nil; e = e.Next() {
+		ret[e.Value.V1] = e.Value.V2
+	}
+	return ret
 }
 
 // Head returns the value of the first element of l.

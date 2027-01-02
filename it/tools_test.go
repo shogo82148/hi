@@ -2,6 +2,7 @@ package it
 
 import (
 	"iter"
+	"maps"
 	"math"
 	"reflect"
 	"slices"
@@ -436,6 +437,32 @@ func TestFlatten2(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestFromPairs(t *testing.T) {
+	for _, tt := range []struct {
+		input []tuple.Tuple2[string, int]
+		want  map[string]int
+	}{
+		{
+			[]tuple.Tuple2[string, int]{tuple.New2("a", 1), tuple.New2("b", 2)},
+			map[string]int{"a": 1, "b": 2},
+		},
+		// The last value wins for duplicate keys.
+		{
+			[]tuple.Tuple2[string, int]{tuple.New2("a", 1), tuple.New2("b", 2), tuple.New2("a", 3)},
+			map[string]int{"a": 3, "b": 2},
+		},
+		{nil, map[string]int{}},
+	} {
+		got := FromPairs(slices.Values(tt.input))
+		if got == nil {
+			t.Errorf("FromPairs(%v) = nil, want a non-nil map", tt.input)
+		}
+		if !maps.Equal(got, tt.want) {
+			t.Errorf("FromPairs(%v) = %v, want %v", tt.input, got, tt.want)
+		}
 	}
 }
 

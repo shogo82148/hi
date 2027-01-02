@@ -1,6 +1,7 @@
 package hi
 
 import (
+	"maps"
 	"math"
 	"slices"
 	"testing"
@@ -467,6 +468,28 @@ func TestFlatten_OneLevel(t *testing.T) {
 	want := [][]int{{1}, {2, 3}, {4}}
 	if !slices.EqualFunc(got, want, slices.Equal[[]int]) {
 		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestFromPairs(t *testing.T) {
+	type pairs []tuple.Tuple2[string, int]
+	for _, tt := range []struct {
+		input pairs
+		want  map[string]int
+	}{
+		{pairs{tuple.New2("a", 1), tuple.New2("b", 2)}, map[string]int{"a": 1, "b": 2}},
+		// The last value wins for duplicate keys.
+		{pairs{tuple.New2("a", 1), tuple.New2("b", 2), tuple.New2("a", 3)}, map[string]int{"a": 3, "b": 2}},
+		{pairs{}, map[string]int{}},
+		{nil, map[string]int{}},
+	} {
+		got := FromPairs(tt.input)
+		if got == nil {
+			t.Errorf("FromPairs(%v) = nil, want a non-nil map", tt.input)
+		}
+		if !maps.Equal(got, tt.want) {
+			t.Errorf("FromPairs(%v) = %v, want %v", tt.input, got, tt.want)
+		}
 	}
 }
 

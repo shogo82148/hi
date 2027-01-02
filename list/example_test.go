@@ -235,6 +235,15 @@ func ExampleFlatten() {
 	// 3
 }
 
+func ExampleFromPairs() {
+	var l list.List[tuple.Tuple2[string, int]]
+	l.PushBack(tuple.New2("one", 1))
+	l.PushBack(tuple.New2("two", 2))
+	fmt.Println(list.FromPairs(&l))
+	// Output:
+	// map[one:1 two:2]
+}
+
 func ExampleHead() {
 	var l list.List[int]
 	fmt.Println(list.Head(&l).Valid())

@@ -356,6 +356,16 @@ func ExampleHead() {
 	// false
 }
 
+func ExampleFromPairs() {
+	m := hi.FromPairs([]tuple.Tuple2[string, int]{
+		tuple.New2("one", 1),
+		tuple.New2("two", 2),
+	})
+	fmt.Println(m)
+	// Output:
+	// map[one:1 two:2]
+}
+
 func ExampleMax() {
 	max := hi.Max([]int{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5})
 	fmt.Println(max.Get())
