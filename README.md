@@ -410,6 +410,35 @@ hi.Fill(a, 9, 0, len(a))
 list.Fill(l, 0, 0, l.Len())
 ```
 
+### FindIndex
+
+[FindIndex](https://pkg.go.dev/github.com/shogo82148/hi#FindIndex) returns the index of the first element that satisfies predicate, or -1 if there is no such element.
+
+```go
+hi.FindIndex([]int{1, 4, 6, 4, 1}, func(_, v int) bool { return v > 3 })
+// 1
+
+hi.FindIndex([]int{1, 4, 6, 4, 1}, func(_, v int) bool { return v > 6 })
+// -1
+```
+
+[FindIndex](https://pkg.go.dev/github.com/shogo82148/hi/it#FindIndex) on iterators:
+
+```go
+it.FindIndex(it.SliceValues([]int{1, 4, 6, 4, 1}), func(v int) bool { return v > 3 })
+// 1
+
+// FindIndex2 returns the position in the iteration order, not the key.
+it.FindIndex2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { return v > 3 })
+// 1
+```
+
+[FindIndex](https://pkg.go.dev/github.com/shogo82148/hi/list#FindIndex) on lists:
+
+```go
+list.FindIndex(l, func(_, v int) bool { return v > 3 })
+```
+
 ### Pairwise
 
 [Pairwise](https://pkg.go.dev/github.com/shogo82148/hi#Pairwise) makes a slice of all adjacent pairs of elements.

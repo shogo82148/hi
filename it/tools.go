@@ -297,6 +297,35 @@ func Chunk[T any](seq iter.Seq[T], size int) func(func([]T) bool) {
 	}
 }
 
+// FindIndex returns the zero-based position of the first element of seq that satisfies f.
+// It returns -1 if no element satisfies f.
+// It stops consuming seq once f returns true.
+func FindIndex[T any](seq iter.Seq[T], f func(T) bool) int {
+	var i int
+	for v := range seq {
+		if f(v) {
+			return i
+		}
+		i++
+	}
+	return -1
+}
+
+// FindIndex2 returns the zero-based position of the first pair of seq that satisfies f.
+// Note that it returns the position in the iteration order, not the key of the pair.
+// It returns -1 if no pair satisfies f.
+// It stops consuming seq once f returns true.
+func FindIndex2[K, V any](seq iter.Seq2[K, V], f func(K, V) bool) int {
+	var i int
+	for k, v := range seq {
+		if f(k, v) {
+			return i
+		}
+		i++
+	}
+	return -1
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](seq iter.Seq[T], value T) int {
 	var count int
