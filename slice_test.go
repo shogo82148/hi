@@ -141,8 +141,12 @@ func TestDrop(t *testing.T) {
 	} {
 		original := slices.Clone(tt.input)
 		got := Drop(tt.input, tt.n)
-		if got == nil || !slices.Equal(got, tt.want) {
+		if !slices.Equal(got, tt.want) {
 			t.Errorf("Drop(%v, %d) = %#v, want %v", tt.input, tt.n, got, tt.want)
+		}
+		// The result is nil if and only if the input is nil.
+		if (got == nil) != (tt.input == nil) {
+			t.Errorf("Drop(%#v, %d) = %#v, nilness must match the input", tt.input, tt.n, got)
 		}
 
 		// The result must be independent of the input.
