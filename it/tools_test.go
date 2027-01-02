@@ -290,3 +290,43 @@ func TestFindIndex2_Infinite(t *testing.T) {
 		t.Errorf("got %d, want 2", got)
 	}
 }
+
+func TestFindLastIndex(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  int
+	}{
+		{[]int{5, 1, 6}, 2},
+		{[]int{5, 6, 1}, 1},
+		{[]int{5, 1, 2}, 0},
+		{[]int{1, 2, 3}, -1},
+		{[]int{}, -1},
+		{nil, -1},
+	} {
+		got := FindLastIndex(SliceValues(tt.input), func(v int) bool { return v >= 5 })
+		if got != tt.want {
+			t.Errorf("FindLastIndex(%v) = %d, want %d", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFindLastIndex2(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  int
+	}{
+		{[]int{5, 1, 6}, 2},
+		{[]int{5, 6, 1}, 1},
+		{[]int{5, 1, 2}, 0},
+		{[]int{1, 2, 3}, -1},
+		{[]int{}, -1},
+		{nil, -1},
+	} {
+		// Use keys that differ from the positions.
+		seq := Map2(SliceIter(tt.input), func(i, v int) (int, int) { return i + 100, v })
+		got := FindLastIndex2(seq, func(k, v int) bool { return k >= 100 && v >= 5 })
+		if got != tt.want {
+			t.Errorf("FindLastIndex2(%v) = %d, want %d", tt.input, got, tt.want)
+		}
+	}
+}

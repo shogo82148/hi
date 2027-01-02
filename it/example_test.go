@@ -724,6 +724,28 @@ func ExampleFindIndex2() {
 	// -1
 }
 
+func ExampleFindLastIndex() {
+	seq := it.SliceValues([]int{1, 4, 6, 4, 1})
+	fmt.Println(it.FindLastIndex(seq, func(v int) bool { return v > 3 }))
+	fmt.Println(it.FindLastIndex(seq, func(v int) bool { return v > 6 }))
+	// Output:
+	// 3
+	// -1
+}
+
+func ExampleFindLastIndex2() {
+	// FindLastIndex2 returns the position in the iteration order, not the key.
+	seq := it.Zip(
+		it.SliceValues([]string{"apple", "banana", "cherry"}),
+		it.SliceValues([]int{100, 200, 300}),
+	)
+	fmt.Println(it.FindLastIndex2(seq, func(_ string, v int) bool { return v < 300 }))
+	fmt.Println(it.FindLastIndex2(seq, func(k string, _ int) bool { return k == "grape" }))
+	// Output:
+	// 1
+	// -1
+}
+
 func ExampleCount() {
 	fmt.Println(it.Count(it.Range(5), 3))
 	// Output:

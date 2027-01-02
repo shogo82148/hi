@@ -323,6 +323,15 @@ func ExampleFindIndex() {
 	// -1
 }
 
+func ExampleFindLastIndex() {
+	input := []int{1, 4, 6, 4, 1}
+	fmt.Println(hi.FindLastIndex(input, func(_, v int) bool { return v > 3 }))
+	fmt.Println(hi.FindLastIndex(input, func(_, v int) bool { return v > 6 }))
+	// Output:
+	// 3
+	// -1
+}
+
 func ExampleMax() {
 	max := hi.Max([]int{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5})
 	fmt.Println(max.Get())

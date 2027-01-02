@@ -326,6 +326,37 @@ func FindIndex2[K, V any](seq iter.Seq2[K, V], f func(K, V) bool) int {
 	return -1
 }
 
+// FindLastIndex returns the zero-based position of the last element of seq that satisfies f.
+// It returns -1 if no element satisfies f.
+// It consumes the whole of seq, so it never returns if seq is infinite.
+func FindLastIndex[T any](seq iter.Seq[T], f func(T) bool) int {
+	var i int
+	last := -1
+	for v := range seq {
+		if f(v) {
+			last = i
+		}
+		i++
+	}
+	return last
+}
+
+// FindLastIndex2 returns the zero-based position of the last pair of seq that satisfies f.
+// Note that it returns the position in the iteration order, not the key of the pair.
+// It returns -1 if no pair satisfies f.
+// It consumes the whole of seq, so it never returns if seq is infinite.
+func FindLastIndex2[K, V any](seq iter.Seq2[K, V], f func(K, V) bool) int {
+	var i int
+	last := -1
+	for k, v := range seq {
+		if f(k, v) {
+			last = i
+		}
+		i++
+	}
+	return last
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](seq iter.Seq[T], value T) int {
 	var count int
