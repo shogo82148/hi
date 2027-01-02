@@ -282,6 +282,14 @@ func IndexOf[T comparable](a []T, value T) int {
 	return slices.Index(a, value)
 }
 
+// Initial returns a new slice with all but the last element of a.
+// If a is empty, it returns an empty slice.
+// It returns nil if a is nil.
+// To remove more than one element, use [DropRight].
+func Initial[S ~[]T, T any](a S) S {
+	return DropRight(a, 1)
+}
+
 // Pairwise makes a slice of all adjacent pairs of elements.
 func Pairwise[S ~[]T, T any](a S) []tuple.Tuple2[T, T] {
 	if len(a) < 2 {

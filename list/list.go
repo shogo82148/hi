@@ -427,6 +427,13 @@ func IndexOf[T comparable](l *List[T], value T) int {
 	return FindIndex(l, func(_ int, v T) bool { return v == value })
 }
 
+// Initial returns a new list with all but the last element of l.
+// If l is empty, it returns an empty list.
+// To remove more than one element, use [DropRight].
+func Initial[T any](l *List[T]) *List[T] {
+	return DropRight(l, 1)
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int

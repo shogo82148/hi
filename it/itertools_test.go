@@ -518,3 +518,86 @@ func TestDropRightWhile2_Break(t *testing.T) {
 		}
 	}
 }
+
+func TestInitial(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 2, 3}, []int{1, 2}},
+		{[]int{1, 2}, []int{1}},
+		{[]int{1}, nil},
+		{[]int{}, nil},
+		{nil, nil},
+	} {
+		seq := Initial(SliceValues(tt.input))
+		// The iterator must be reusable.
+		for range 2 {
+			got := slices.Collect(seq)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Initial(%v) = %v, want %v", tt.input, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestInitial_Break(t *testing.T) {
+	var got []int
+	// Cycle is infinite, so this also checks that Initial is lazy.
+	for v := range Initial(Cycle(Range(3))) {
+		got = append(got, v)
+		if len(got) == 5 {
+			break
+		}
+	}
+	want := []int{0, 1, 2, 0, 1}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestInitial2(t *testing.T) {
+	for _, tt := range []struct {
+		input      []string
+		wantKeys   []int
+		wantValues []string
+	}{
+		{[]string{"zero", "one", "two"}, []int{0, 1}, []string{"zero", "one"}},
+		{[]string{"zero", "one"}, []int{0}, []string{"zero"}},
+		{[]string{"zero"}, nil, nil},
+		{[]string{}, nil, nil},
+		{nil, nil, nil},
+	} {
+		seq := Initial2(SliceIter(tt.input))
+		// The iterator must be reusable.
+		for range 2 {
+			var keys []int
+			var values []string
+			for k, v := range seq {
+				keys = append(keys, k)
+				values = append(values, v)
+			}
+			if !slices.Equal(keys, tt.wantKeys) {
+				t.Errorf("Initial2(%v) keys = %v, want %v", tt.input, keys, tt.wantKeys)
+			}
+			if !slices.Equal(values, tt.wantValues) {
+				t.Errorf("Initial2(%v) values = %v, want %v", tt.input, values, tt.wantValues)
+			}
+		}
+	}
+}
+
+func TestInitial2_Break(t *testing.T) {
+	var got []int
+	// Cycle2 is infinite, so this also checks that Initial2 is lazy.
+	for k := range Initial2(Cycle2(SliceIter([]string{"zero", "one", "two"}))) {
+		got = append(got, k)
+		if len(got) == 5 {
+			break
+		}
+	}
+	want := []int{0, 1, 2, 0, 1}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}

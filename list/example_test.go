@@ -269,6 +269,21 @@ func ExampleIndexOf() {
 	// -1
 }
 
+func ExampleInitial() {
+	var l list.List[int]
+	l.PushBack(1)
+	l.PushBack(2)
+	l.PushBack(3)
+
+	m := list.Initial(&l)
+	for e := m.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// 1
+	// 2
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)

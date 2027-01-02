@@ -621,6 +621,31 @@ it.IndexOf(it.SliceValues([]int{1, 2, 1, 2}), 2)
 list.IndexOf(l, 2)
 ```
 
+### Initial
+
+[Initial](https://pkg.go.dev/github.com/shogo82148/hi#Initial) returns a new slice with all but the last element.
+
+```go
+hi.Initial([]int{1, 2, 3})
+// []int{1, 2}
+```
+
+[Initial](https://pkg.go.dev/github.com/shogo82148/hi/it#Initial) on iterators:
+
+```go
+it.Initial(it.SliceValues([]int{1, 2, 3}))
+// it.SliceValues([]int{1, 2})
+
+it.Initial2(it.SliceIter([]string{"zero", "one", "two"}))
+// it.Zip(it.SliceValues([]int{0, 1}), it.SliceValues([]string{"zero", "one"}))
+```
+
+[Initial](https://pkg.go.dev/github.com/shogo82148/hi/list#Initial) on lists:
+
+```go
+list.Initial(l)
+```
+
 ### Pairwise
 
 [Pairwise](https://pkg.go.dev/github.com/shogo82148/hi#Pairwise) makes a slice of all adjacent pairs of elements.

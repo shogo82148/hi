@@ -674,3 +674,32 @@ func TestIndexOf(t *testing.T) {
 		}
 	}
 }
+
+func TestInitial(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 2, 3}, []int{1, 2}},
+		{[]int{1, 2}, []int{1}},
+		{[]int{1}, nil},
+		{[]int{}, nil},
+		{nil, nil},
+	} {
+		var l List[int]
+		for _, v := range tt.input {
+			l.PushBack(v)
+		}
+		var got []int
+		for _, v := range Initial(&l).Forward() {
+			got = append(got, v)
+		}
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Initial(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		// The input must not be modified.
+		if l.Len() != len(tt.input) {
+			t.Errorf("input is modified: got length %d, want %d", l.Len(), len(tt.input))
+		}
+	}
+}
