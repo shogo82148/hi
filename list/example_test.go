@@ -284,6 +284,24 @@ func ExampleInitial() {
 	// 2
 }
 
+func ExampleIntersection() {
+	var a, b list.List[int]
+	for _, v := range []int{3, 2, 1, 2} {
+		a.PushBack(v)
+	}
+	for _, v := range []int{2, 3, 4} {
+		b.PushBack(v)
+	}
+
+	l := list.Intersection(&a, &b)
+	for e := l.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// 3
+	// 2
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)

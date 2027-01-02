@@ -290,6 +290,39 @@ func Initial[S ~[]T, T any](a S) S {
 	return DropRight(a, 1)
 }
 
+// Intersection returns a new slice of unique values that are included in all of the given slices.
+// The order of the values is determined by their first occurrences in the first slice.
+// If no slices are given, it returns an empty slice.
+// Values that are not equal to themselves, such as NaN, are never included.
+func Intersection[S ~[]T, T comparable](slices ...S) S {
+	if len(slices) == 0 {
+		return S{}
+	}
+	first, rest := slices[0], slices[1:]
+
+	// counts[v] is the number of slices in rest that contain v, as long as no slice has missed it.
+	counts := make(map[T]int, len(first))
+	for _, v := range first {
+		counts[v] = 0
+	}
+	for i, s := range rest {
+		for _, v := range s {
+			if n, ok := counts[v]; ok && n == i {
+				counts[v] = i + 1
+			}
+		}
+	}
+
+	ret := S{}
+	for _, v := range first {
+		if n, ok := counts[v]; ok && n == len(rest) {
+			ret = append(ret, v)
+			delete(counts, v) // include each value only once.
+		}
+	}
+	return ret
+}
+
 // Pairwise makes a slice of all adjacent pairs of elements.
 func Pairwise[S ~[]T, T any](a S) []tuple.Tuple2[T, T] {
 	if len(a) < 2 {

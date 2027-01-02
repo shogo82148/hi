@@ -441,6 +441,66 @@ func IndexOf[T comparable](seq iter.Seq[T], value T) int {
 	return FindIndex(seq, func(v T) bool { return v == value })
 }
 
+// Intersection returns an iterator that yields unique values that are included in all of seqs.
+// The order of the values is determined by their first occurrences in the first iterator.
+// If no iterators are given, it yields nothing.
+// Values that are not equal to themselves, such as NaN, are never included.
+//
+// When the iteration starts, it reads all iterators but the first to the end, so they must be finite.
+// The first iterator is read lazily. The iteration stops early only when every value
+// that is included in all of the other iterators has been yielded.
+// If the first iterator is infinite and never yields one of those values, the iteration never ends.
+func Intersection[T comparable](seqs ...iter.Seq[T]) iter.Seq[T] {
+	return func(yield func(T) bool) {
+		switch len(seqs) {
+		case 0:
+			return
+		case 1:
+			seen := make(map[T]struct{})
+			for v := range seqs[0] {
+				if _, ok := seen[v]; ok || v != v {
+					continue
+				}
+				seen[v] = struct{}{}
+				if !yield(v) {
+					return
+				}
+			}
+			return
+		}
+
+		// common is the set of values that are included in all of seqs[1:].
+		common := make(map[T]struct{})
+		for v := range seqs[1] {
+			if v == v { // NaN can't be removed from the map.
+				common[v] = struct{}{}
+			}
+		}
+		for _, seq := range seqs[2:] {
+			next := make(map[T]struct{})
+			for v := range seq {
+				if _, ok := common[v]; ok {
+					next[v] = struct{}{}
+				}
+			}
+			common = next
+		}
+		if len(common) == 0 {
+			return
+		}
+
+		for v := range seqs[0] {
+			if _, ok := common[v]; !ok {
+				continue
+			}
+			delete(common, v) // yield each value only once.
+			if !yield(v) || len(common) == 0 {
+				return
+			}
+		}
+	}
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](seq iter.Seq[T], value T) int {
 	var count int

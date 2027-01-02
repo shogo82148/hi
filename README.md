@@ -646,6 +646,29 @@ it.Initial2(it.SliceIter([]string{"zero", "one", "two"}))
 list.Initial(l)
 ```
 
+### Intersection
+
+[Intersection](https://pkg.go.dev/github.com/shogo82148/hi#Intersection) returns a new slice of unique values that are included in all of the given slices.
+The order of the values is determined by the first slice.
+
+```go
+hi.Intersection([]int{3, 2, 1, 2}, []int{2, 3, 4})
+// []int{3, 2}
+```
+
+[Intersection](https://pkg.go.dev/github.com/shogo82148/hi/it#Intersection) on iterators:
+
+```go
+it.Intersection(it.SliceValues([]int{3, 2, 1, 2}), it.SliceValues([]int{2, 3, 4}))
+// it.SliceValues([]int{3, 2})
+```
+
+[Intersection](https://pkg.go.dev/github.com/shogo82148/hi/list#Intersection) on lists:
+
+```go
+list.Intersection(l1, l2)
+```
+
 ### Pairwise
 
 [Pairwise](https://pkg.go.dev/github.com/shogo82148/hi#Pairwise) makes a slice of all adjacent pairs of elements.

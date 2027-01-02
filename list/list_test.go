@@ -703,3 +703,52 @@ func TestInitial(t *testing.T) {
 		}
 	}
 }
+
+func TestIntersection(t *testing.T) {
+	nan := math.NaN()
+	for _, tt := range []struct {
+		inputs [][]float64
+		want   []float64
+	}{
+		{nil, nil},
+		{[][]float64{nil}, nil},
+		{[][]float64{{2, 1, 2, 3, 1}}, []float64{2, 1, 3}},
+		{[][]float64{{2, 1}, {2, 3}}, []float64{2}},
+		// The order is determined by the first input.
+		{[][]float64{{3, 1, 2}, {1, 2, 3}}, []float64{3, 1, 2}},
+		// Duplicates are removed.
+		{[][]float64{{1, 2, 1, 2}, {2, 2, 1, 1}}, []float64{1, 2}},
+		// Duplicates in one input don't make up for a lack in another.
+		{[][]float64{{1, 2}, {1, 1, 2}, {2}}, []float64{2}},
+		{[][]float64{{1, 2}, {2}, {1, 1, 2}}, []float64{2}},
+		{[][]float64{{1, 2, 3, 4}, {4, 3, 2}, {3, 4, 5}}, []float64{3, 4}},
+		{[][]float64{{1, 2}, {3, 4}}, nil},
+		{[][]float64{{1, 2}, {}}, nil},
+		{[][]float64{{}, {1, 2}}, nil},
+		{[][]float64{{1, 2}, nil, {1, 2}}, nil},
+		// NaN is not equal to itself.
+		{[][]float64{{nan, 1}}, []float64{1}},
+		{[][]float64{{nan, 1}, {nan, 1}}, []float64{1}},
+	} {
+		lists := make([]*List[float64], len(tt.inputs))
+		for i, s := range tt.inputs {
+			lists[i] = New[float64]()
+			for _, v := range s {
+				lists[i].PushBack(v)
+			}
+		}
+		var got []float64
+		for _, v := range Intersection(lists...).Forward() {
+			got = append(got, v)
+		}
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Intersection(%v) = %v, want %v", tt.inputs, got, tt.want)
+		}
+		// The inputs must not be modified.
+		for i, l := range lists {
+			if l.Len() != len(tt.inputs[i]) {
+				t.Errorf("input %d is modified: got length %d, want %d", i, l.Len(), len(tt.inputs[i]))
+			}
+		}
+	}
+}
