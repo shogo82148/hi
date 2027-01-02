@@ -280,3 +280,57 @@ func TestDropRight_Negative(t *testing.T) {
 	}()
 	DropRight(New[int](), -1)
 }
+
+func TestDropRightWhile(t *testing.T) {
+	collect := func(l *List[int]) []int {
+		var ret []int
+		for _, v := range l.Forward() {
+			ret = append(ret, v)
+		}
+		return ret
+	}
+
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 4, 6, 4, 1}, []int{1, 4, 6}},
+		{[]int{6, 1, 7, 2, 3, 8, 4}, []int{6, 1, 7, 2, 3, 8}},
+		{[]int{1, 4, 6}, []int{1, 4, 6}},
+		{[]int{1, 4}, []int{}},
+		{[]int{}, []int{}},
+		{nil, nil},
+	} {
+		var l List[int]
+		for _, v := range tt.input {
+			l.PushBack(v)
+		}
+
+		ret := DropRightWhile(&l, func(_, v int) bool { return v < 5 })
+		if got := collect(ret); !slices.Equal(got, tt.want) {
+			t.Errorf("DropRightWhile(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		checkListLen(t, ret, len(tt.want))
+
+		// The result must be independent of the input.
+		ret.PushBack(-1)
+		if got := collect(&l); !slices.Equal(got, tt.input) {
+			t.Errorf("DropRightWhile(%v) changed the input to %v", tt.input, got)
+		}
+	}
+}
+
+func TestDropRightWhile_Index(t *testing.T) {
+	var l List[int]
+	for _, v := range []int{1, 6, 4, 1} {
+		l.PushBack(v)
+	}
+	var indexes []int
+	DropRightWhile(&l, func(i, v int) bool {
+		indexes = append(indexes, i)
+		return v < 5
+	})
+	if want := []int{3, 2, 1}; !slices.Equal(indexes, want) {
+		t.Errorf("got %v, want %v", indexes, want)
+	}
+}

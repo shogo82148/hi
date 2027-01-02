@@ -266,6 +266,36 @@ func ExampleDropRight2() {
 	// 1: one
 }
 
+func ExampleDropRightWhile() {
+	seq := it.DropRightWhile(
+		it.SliceValues([]int{1, 4, 6, 4, 1}),
+		func(v int) bool { return v < 5 },
+	)
+	for v := range seq {
+		fmt.Println(v)
+	}
+
+	// Output:
+	// 1
+	// 4
+	// 6
+}
+
+func ExampleDropRightWhile2() {
+	seq := it.DropRightWhile2(
+		it.SliceIter([]int{1, 4, 6, 4, 1}),
+		func(_, v int) bool { return v < 5 },
+	)
+	for k, v := range seq {
+		fmt.Printf("%d: %d\n", k, v)
+	}
+
+	// Output:
+	// 0: 1
+	// 1: 4
+	// 2: 6
+}
+
 func ExampleDropWhile() {
 	seq := it.DropWhile(
 		it.SliceValues([]int{1, 4, 6, 4, 1}),

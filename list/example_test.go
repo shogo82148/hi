@@ -115,6 +115,22 @@ func ExampleDropRight() {
 	// 2
 }
 
+func ExampleDropRightWhile() {
+	var l list.List[int]
+	l.PushBack(1)
+	l.PushBack(6)
+	l.PushBack(4)
+	l.PushBack(1)
+
+	m := list.DropRightWhile(&l, func(_, v int) bool { return v < 5 })
+	for e := m.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// 1
+	// 6
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)

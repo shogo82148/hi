@@ -294,6 +294,60 @@ func DropRight2[K, V any](seq iter.Seq2[K, V], n int) iter.Seq2[K, V] {
 	}
 }
 
+// DropRightWhile makes an iterator that returns the elements of seq except for the longest suffix of elements that satisfy f.
+// It buffers consecutive elements that satisfy f, and yields them only after
+// an element that does not satisfy f has been read from seq.
+// Unlike the slice version, f is called for every element read, from first to last.
+func DropRightWhile[T any](seq iter.Seq[T], f func(T) bool) iter.Seq[T] {
+	return func(yield func(T) bool) {
+		// pending holds the current run of elements that satisfy f.
+		var pending []T
+		for v := range seq {
+			if f(v) {
+				pending = append(pending, v)
+				continue
+			}
+			for _, p := range pending {
+				if !yield(p) {
+					return
+				}
+			}
+			clear(pending) // release references to the yielded elements
+			pending = pending[:0]
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+
+// DropRightWhile2 makes an iterator that returns the pairs of seq except for the longest suffix of pairs that satisfy f.
+// It buffers consecutive pairs that satisfy f, and yields them only after
+// a pair that does not satisfy f has been read from seq.
+// Unlike the slice version, f is called for every pair read, from first to last.
+func DropRightWhile2[K, V any](seq iter.Seq2[K, V], f func(K, V) bool) iter.Seq2[K, V] {
+	return func(yield func(K, V) bool) {
+		// pending holds the current run of pairs that satisfy f.
+		var pending []tuple.Tuple2[K, V]
+		for k, v := range seq {
+			if f(k, v) {
+				pending = append(pending, tuple.New2(k, v))
+				continue
+			}
+			for _, p := range pending {
+				if !yield(p.Get()) {
+					return
+				}
+			}
+			clear(pending) // release references to the yielded pairs
+			pending = pending[:0]
+			if !yield(k, v) {
+				return
+			}
+		}
+	}
+}
+
 // DropWhile makes an iterator that drops elements from the iterable as long as the predicate is true;
 // afterwards, returns every element.
 func DropWhile[T any](seq iter.Seq[T], f func(T) bool) iter.Seq[T] {

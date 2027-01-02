@@ -348,6 +348,27 @@ it.DropRight2(it.SliceIter([]string{"zero", "one", "two"}), 1)
 // it.Zip(it.SliceValues([]int{0, 1}), it.SliceValues([]string{"zero", "one"}))
 ```
 
+### DropRightWhile
+
+[DropRightWhile](https://pkg.go.dev/github.com/shogo82148/hi#DropRightWhile) returns a slice of the remaining elements after dropping the longest suffix of elements that satisfy predicate.
+
+```go
+hi.DropRightWhile([]int{1, 4, 6, 4, 1}, func(_, v int) bool {
+    return v < 5
+})
+// []int{1, 4, 6}
+```
+
+[DropRightWhile](https://pkg.go.dev/github.com/shogo82148/hi/it#DropRightWhile) on iterators:
+
+```go
+it.DropRightWhile(it.SliceValues([]int{1, 4, 6, 4, 1}), func(v int) bool { return v < 5 })
+// it.SliceValues([]int{1, 4, 6})
+
+it.DropRightWhile2(it.SliceIter([]int{1, 4, 6, 4, 1}), func(_, v int) bool { return v < 5 })
+// it.Zip(it.SliceValues([]int{0, 1, 2}), it.SliceValues([]int{1, 4, 6}))
+```
+
 ### DropWhile
 
 [DropWhile](https://pkg.go.dev/github.com/shogo82148/hi#DropWhile) returns a slice of the remaining elements after dropping the longest prefix of elements that satisfy predicate.
