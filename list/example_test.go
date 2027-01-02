@@ -66,6 +66,23 @@ func ExampleFilter() {
 	// 5
 }
 
+func ExampleWithout() {
+	var l list.List[string]
+	l.PushBack("red")
+	l.PushBack("blue")
+	l.PushBack("red")
+	l.PushBack("green")
+	l.PushBack("blue")
+
+	m := list.Without(&l, "red", "green")
+	for e := m.Front(); e != nil; e = e.Next() {
+		fmt.Println(e.Value)
+	}
+	// Output:
+	// blue
+	// blue
+}
+
 func ExampleCount() {
 	var l list.List[int]
 	l.PushBack(3)

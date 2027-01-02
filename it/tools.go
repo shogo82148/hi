@@ -7,6 +7,7 @@ import (
 
 	"github.com/shogo82148/hi"
 	"github.com/shogo82148/hi/optional"
+	"github.com/shogo82148/hi/sets"
 	"github.com/shogo82148/hi/tuple"
 )
 
@@ -192,6 +193,13 @@ func Filter2[K, V any](seq iter.Seq2[K, V], filter func(K, V) bool) func(func(K,
 			}
 		}
 	}
+}
+
+// Without returns an iterator that yields the elements of seq except all occurrences of values.
+// It preserves the order and duplicates of the remaining elements.
+func Without[T comparable](seq iter.Seq[T], values ...T) func(func(T) bool) {
+	excluded := sets.New(values...)
+	return FilterFalse(seq, excluded.Contains)
 }
 
 // Zip is similar to Zip2, but it returns [iter.Seq2].

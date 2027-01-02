@@ -1,6 +1,7 @@
 package list
 
 import (
+	"slices"
 	"testing"
 )
 
@@ -135,4 +136,44 @@ func TestList(t *testing.T) {
 		l.Remove(e)
 	}
 	checkListPointers(t, l, []*Element[string]{})
+}
+
+func TestWithout(t *testing.T) {
+	collect := func(l *List[int]) []int {
+		var ret []int
+		for _, v := range l.Forward() {
+			ret = append(ret, v)
+		}
+		return ret
+	}
+
+	original := []int{2, 1, 3, 2, 4, 3}
+	for _, tt := range []struct {
+		input  []int
+		values []int
+		want   []int
+	}{
+		{original, []int{1, 2, 2}, []int{3, 4, 3}},
+		{original, []int{1, 2, 3, 4}, nil},
+		{original, []int{5}, original},
+		{original, nil, original},
+		{nil, []int{1}, nil},
+	} {
+		var l List[int]
+		for _, v := range tt.input {
+			l.PushBack(v)
+		}
+
+		ret := Without(&l, tt.values...)
+		if got := collect(ret); !slices.Equal(got, tt.want) {
+			t.Errorf("Without(%v, %v) = %v, want %v", tt.input, tt.values, got, tt.want)
+		}
+		checkListLen(t, ret, len(tt.want))
+
+		// The result must be independent of the input.
+		ret.PushBack(-1)
+		if got := collect(&l); !slices.Equal(got, tt.input) {
+			t.Errorf("Without(%v, %v) changed the input to %v", tt.input, tt.values, got)
+		}
+	}
 }

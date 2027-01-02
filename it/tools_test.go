@@ -72,6 +72,43 @@ func TestFilter2(t *testing.T) {
 	}
 }
 
+func TestWithout(t *testing.T) {
+	input := []int{2, 1, 3, 2, 4, 3}
+	for _, tt := range []struct {
+		values []int
+		want   []int
+	}{
+		{[]int{1, 2, 2}, []int{3, 4, 3}},
+		{[]int{1, 2, 3, 4}, nil},
+		{[]int{5}, input},
+		{nil, input},
+	} {
+		seq := Without(SliceValues(input), tt.values...)
+		// The iterator must be reusable.
+		for range 2 {
+			got := slices.Collect(seq)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Without(%v, %v) = %v, want %v", input, tt.values, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestWithout_Break(t *testing.T) {
+	var got []int
+	// Cycle is infinite, so this also checks that Without is lazy.
+	for v := range Without(Cycle(Range(3)), 1) {
+		got = append(got, v)
+		if len(got) == 3 {
+			break
+		}
+	}
+	want := []int{0, 2, 0}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
 func TestUnzip(t *testing.T) {
 	keys, values := Unzip(SliceIter([]string{"0", "1", "2", "3", "4"}))
 
