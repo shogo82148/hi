@@ -169,6 +169,19 @@ func DropRight[S ~[]T, T any](a S, n int) S {
 	return slices.Clone(a[:max(len(a)-n, 0)])
 }
 
+// DropRightWhile returns a slice of the remaining elements after dropping the longest suffix of elements that satisfy predicate.
+// The predicate is called from the last element toward the first, and is not called again once it returns false.
+// If all elements satisfy predicate, it returns an empty slice.
+// It returns nil if a is nil.
+func DropRightWhile[S ~[]T, T any](a S, predicate func(int, T) bool) S {
+	for i, v := range slices.Backward(a) {
+		if !predicate(i, v) {
+			return slices.Clone(a[:i+1])
+		}
+	}
+	return slices.Clone(a[:0])
+}
+
 // DropWhile returns a slice of the remaining elements after dropping the longest prefix of elements that satisfy predicate.
 // If all elements satisfy predicate, it returns an empty slice.
 // It returns nil if a is nil.

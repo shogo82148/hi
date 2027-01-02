@@ -425,3 +425,96 @@ func TestDropRight2_Negative(t *testing.T) {
 	}()
 	DropRight2(SliceIter([]int{1, 2, 3}), -1)
 }
+
+func TestDropRightWhile(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 4, 6, 4, 1}, []int{1, 4, 6}},
+		{[]int{6, 1, 7, 2, 3, 8, 4}, []int{6, 1, 7, 2, 3, 8}},
+		{[]int{1, 4, 6}, []int{1, 4, 6}},
+		{[]int{1, 4}, []int{}},
+		{[]int{}, []int{}},
+		{nil, nil},
+	} {
+		seq := DropRightWhile(SliceValues(tt.input), func(v int) bool { return v < 5 })
+		// The iterator must be reusable.
+		for range 2 {
+			got := slices.Collect(seq)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("DropRightWhile(%v) = %v, want %v", tt.input, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestDropRightWhile_Break(t *testing.T) {
+	// Cycle is infinite, so this also checks that DropRightWhile is lazy.
+	seq := DropRightWhile(Cycle(Range(3)), func(v int) bool { return v < 2 })
+	want := []int{0, 1, 2, 0, 1, 2}
+	// Break both on buffered elements and on elements that do not satisfy the predicate.
+	for n := 1; n <= len(want); n++ {
+		var got []int
+		for v := range seq {
+			got = append(got, v)
+			if len(got) == n {
+				break
+			}
+		}
+		if !slices.Equal(got, want[:n]) {
+			t.Errorf("got %v, want %v", got, want[:n])
+		}
+	}
+}
+
+func TestDropRightWhile2(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 4, 6, 4, 1}, []int{1, 4, 6}},
+		{[]int{6, 1, 7, 2, 3, 8, 4}, []int{6, 1, 7, 2, 3, 8}},
+		{[]int{1, 4, 6}, []int{1, 4, 6}},
+		{[]int{1, 4}, []int{}},
+		{[]int{}, []int{}},
+		{nil, nil},
+	} {
+		seq := DropRightWhile2(SliceIter(tt.input), func(_, v int) bool { return v < 5 })
+		// The iterator must be reusable.
+		for range 2 {
+			var got []int
+			for k, v := range seq {
+				if k != len(got) {
+					t.Errorf("DropRightWhile2(%v): got key %d, want %d", tt.input, k, len(got))
+				}
+				got = append(got, v)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("DropRightWhile2(%v) = %v, want %v", tt.input, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestDropRightWhile2_Break(t *testing.T) {
+	// Cycle2 is infinite, so this also checks that DropRightWhile2 is lazy.
+	seq := DropRightWhile2(
+		Cycle2(SliceIter([]string{"zero", "one", "two"})),
+		func(k int, _ string) bool { return k < 2 },
+	)
+	want := []int{0, 1, 2, 0, 1, 2}
+	// Break both on buffered pairs and on pairs that do not satisfy the predicate.
+	for n := 1; n <= len(want); n++ {
+		var got []int
+		for k := range seq {
+			got = append(got, k)
+			if len(got) == n {
+				break
+			}
+		}
+		if !slices.Equal(got, want[:n]) {
+			t.Errorf("got %v, want %v", got, want[:n])
+		}
+	}
+}

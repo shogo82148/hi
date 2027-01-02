@@ -243,3 +243,46 @@ func TestDropRight_Negative(t *testing.T) {
 	}()
 	DropRight([]int{1, 2, 3}, -1)
 }
+
+func TestDropRightWhile(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 4, 6, 4, 1}, []int{1, 4, 6}},
+		{[]int{6, 1, 7, 2, 3, 8, 4}, []int{6, 1, 7, 2, 3, 8}},
+		{[]int{1, 4, 6}, []int{1, 4, 6}},
+		{[]int{1, 4}, []int{}},
+		{[]int{}, []int{}},
+		{nil, nil},
+	} {
+		original := slices.Clone(tt.input)
+		got := DropRightWhile(tt.input, func(_, v int) bool { return v < 5 })
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("DropRightWhile(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		// The result is nil if and only if the input is nil.
+		if (got == nil) != (tt.input == nil) {
+			t.Errorf("DropRightWhile(%#v) = %#v, nilness must match the input", tt.input, got)
+		}
+
+		// The result must be independent of the input.
+		for i := range got {
+			got[i] = -1
+		}
+		if !slices.Equal(tt.input, original) {
+			t.Errorf("DropRightWhile(%v) shares memory with the input", original)
+		}
+	}
+}
+
+func TestDropRightWhile_Index(t *testing.T) {
+	var indexes []int
+	DropRightWhile([]int{1, 6, 4, 1}, func(i, v int) bool {
+		indexes = append(indexes, i)
+		return v < 5
+	})
+	if want := []int{3, 2, 1}; !slices.Equal(indexes, want) {
+		t.Errorf("got %v, want %v", indexes, want)
+	}
+}

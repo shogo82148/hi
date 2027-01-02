@@ -303,6 +303,17 @@ func DropRight[T any](l *List[T], n int) *List[T] {
 	return &ret
 }
 
+// DropRightWhile returns a new list with the longest suffix of elements that satisfy f removed.
+// f is called from the last element toward the first, and is not called again once it returns false.
+// If all elements satisfy f, it returns an empty list.
+func DropRightWhile[T any](l *List[T], f func(index int, value T) bool) *List[T] {
+	n := l.Len()
+	for e := l.Back(); e != nil && f(n-1, e.Value); e = e.Prev() {
+		n--
+	}
+	return DropRight(l, l.Len()-n)
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int
