@@ -314,6 +314,31 @@ func DropRightWhile[T any](l *List[T], f func(index int, value T) bool) *List[T]
 	return DropRight(l, l.Len()-n)
 }
 
+// Fill sets the values of the elements of l from index start up to, but not including, end to value.
+// Unlike most functions in this package, it modifies l in place.
+// Negative indices count from the end of the list (-1 means the last element),
+// and out-of-range indices are clamped to the bounds of l.
+// If the resulting range is empty, l is not modified.
+//
+// Use Fill(l, value, 0, l.Len()) to fill the whole list.
+func Fill[T any](l *List[T], value T, start, end int) {
+	start, end = clampIndex(start, l.Len()), clampIndex(end, l.Len())
+	for i, e := 0, l.Front(); i < end; i, e = i+1, e.Next() {
+		if i >= start {
+			e.Value = value
+		}
+	}
+}
+
+// clampIndex converts an index that may be negative or out of range into the range [0, n].
+// Negative indices count from the end (-1 means the last element).
+func clampIndex(i, n int) int {
+	if i < 0 {
+		i += n
+	}
+	return min(max(i, 0), n)
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int

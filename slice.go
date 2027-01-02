@@ -194,6 +194,29 @@ func DropWhile[S ~[]T, T any](a S, predicate func(int, T) bool) S {
 	return slices.Clone(a[len(a):])
 }
 
+// Fill sets the elements of a from start up to, but not including, end to value.
+// Unlike most functions in this package, it modifies a in place.
+// Negative indices count from the end of the slice (-1 means the last element),
+// and out-of-range indices are clamped to the bounds of a.
+// If the resulting range is empty, a is not modified.
+//
+// Use Fill(a, value, 0, len(a)) to fill the whole slice.
+func Fill[S ~[]T, T any](a S, value T, start, end int) {
+	start, end = clampIndex(start, len(a)), clampIndex(end, len(a))
+	for i := start; i < end; i++ {
+		a[i] = value
+	}
+}
+
+// clampIndex converts an index that may be negative or out of range into the range [0, n].
+// Negative indices count from the end (-1 means the last element).
+func clampIndex(i, n int) int {
+	if i < 0 {
+		i += n
+	}
+	return min(max(i, 0), n)
+}
+
 // Pairwise makes a slice of all adjacent pairs of elements.
 func Pairwise[S ~[]T, T any](a S) []tuple.Tuple2[T, T] {
 	if len(a) < 2 {
