@@ -364,6 +364,12 @@ func ExampleIndexOf() {
 	// -1
 }
 
+func ExampleInitial() {
+	fmt.Println(hi.Initial([]int{1, 2, 3}))
+	// Output:
+	// [1 2]
+}
+
 func ExampleFromPairs() {
 	m := hi.FromPairs([]tuple.Tuple2[string, int]{
 		tuple.New2("one", 1),

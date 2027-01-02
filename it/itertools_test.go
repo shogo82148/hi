@@ -518,3 +518,40 @@ func TestDropRightWhile2_Break(t *testing.T) {
 		}
 	}
 }
+
+func TestInitial(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 2, 3}, []int{1, 2}},
+		{[]int{1, 2}, []int{1}},
+		{[]int{1}, nil},
+		{[]int{}, nil},
+		{nil, nil},
+	} {
+		seq := Initial(SliceValues(tt.input))
+		// The iterator must be reusable.
+		for range 2 {
+			got := slices.Collect(seq)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Initial(%v) = %v, want %v", tt.input, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestInitial_Break(t *testing.T) {
+	var got []int
+	// Cycle is infinite, so this also checks that Initial is lazy.
+	for v := range Initial(Cycle(Range(3))) {
+		got = append(got, v)
+		if len(got) == 5 {
+			break
+		}
+	}
+	want := []int{0, 1, 2, 0, 1}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}

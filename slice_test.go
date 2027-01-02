@@ -528,3 +528,34 @@ func TestIndexOf(t *testing.T) {
 		}
 	}
 }
+
+func TestInitial(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []int
+	}{
+		{[]int{1, 2, 3}, []int{1, 2}},
+		{[]int{1, 2}, []int{1}},
+		{[]int{1}, nil},
+		{[]int{}, nil},
+		{nil, nil},
+	} {
+		original := slices.Clone(tt.input)
+		got := Initial(tt.input)
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("Initial(%v) = %#v, want %v", tt.input, got, tt.want)
+		}
+		// The result is nil if and only if the input is nil.
+		if (got == nil) != (tt.input == nil) {
+			t.Errorf("Initial(%#v) = %#v, nilness must match the input", tt.input, got)
+		}
+		// The result must not share memory with the input.
+		for i := range got {
+			got[i] = -1
+		}
+		_ = append(got, -1)
+		if !slices.Equal(tt.input, original) {
+			t.Errorf("input is modified: got %v, want %v", tt.input, original)
+		}
+	}
+}

@@ -849,6 +849,16 @@ func ExampleIndexOf() {
 	// -1
 }
 
+func ExampleInitial() {
+	for v := range it.Initial(it.SliceValues([]int{1, 2, 3})) {
+		fmt.Println(v)
+	}
+
+	// Output:
+	// 1
+	// 2
+}
+
 func ExampleCount() {
 	fmt.Println(it.Count(it.Range(5), 3))
 	// Output:
