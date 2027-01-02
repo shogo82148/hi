@@ -133,6 +133,34 @@ func TestList_Map(t *testing.T) {
 	}
 }
 
+func TestList_FlatMap(t *testing.T) {
+	l := New[int]()
+	for i := range 4 {
+		l.PushBack(i * 10)
+	}
+
+	// The mapper returns an empty list for the index 0.
+	mapped := l.FlatMap(func(index int, value int) *List[string] {
+		ret := New[string]()
+		for range index {
+			ret.PushBack(fmt.Sprintf("%d:%d", index, value))
+		}
+		return ret
+	})
+
+	got := make([]string, 0, mapped.Len())
+	for _, v := range mapped.Forward() {
+		got = append(got, v)
+	}
+	want := []string{"1:10", "2:20", "2:20", "3:30", "3:30", "3:30"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	if mapped.Len() != len(want) {
+		t.Errorf("got length %d, want %d", mapped.Len(), len(want))
+	}
+}
+
 func TestList_Reduce(t *testing.T) {
 	l := New[int]()
 	for i := range 5 {

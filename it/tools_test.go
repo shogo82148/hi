@@ -334,6 +334,68 @@ func TestFindLastIndex2(t *testing.T) {
 	}
 }
 
+func TestFlatMap(t *testing.T) {
+	var calls int
+	seq := FlatMap(SliceValues([]int{2, 0, 3}), func(v int) iter.Seq[int] {
+		calls++
+		return Range(v)
+	})
+	if got, want := slices.Collect(seq), []int{0, 1, 0, 1, 2}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+
+	// The mapper must not be called after the iteration is stopped.
+	calls = 0
+	var got []int
+	for v := range seq {
+		got = append(got, v)
+		if v == 1 {
+			break
+		}
+	}
+	if want := []int{0, 1}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	if calls != 1 {
+		t.Errorf("the mapper is called %d times, want 1", calls)
+	}
+}
+
+func TestFlatMap2(t *testing.T) {
+	var calls int
+	seq := FlatMap2(SliceIter([]string{"a", "b", "c"}), func(i int, v string) iter.Seq2[string, int] {
+		calls++
+		return func(yield func(string, int) bool) {
+			for j := range i {
+				if !yield(v, j) {
+					return
+				}
+			}
+		}
+	})
+	var got []tuple.Tuple2[string, int]
+	for k, v := range seq {
+		got = append(got, tuple.New2(k, v))
+	}
+	want := []tuple.Tuple2[string, int]{
+		tuple.New2("b", 0),
+		tuple.New2("c", 0),
+		tuple.New2("c", 1),
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+
+	// The mapper must not be called after the iteration is stopped.
+	calls = 0
+	for range seq {
+		break
+	}
+	if calls != 2 {
+		t.Errorf("the mapper is called %d times, want 2", calls)
+	}
+}
+
 func TestFlatten(t *testing.T) {
 	seq := Flatten(SliceValues([]iter.Seq[int]{
 		SliceValues([]int{1, 2}),

@@ -238,6 +238,16 @@ func FindLastIndex[T any](a []T, predicate func(index int, value T) bool) int {
 	return -1
 }
 
+// FlatMap calls mapper on each element of a and returns a slice of all elements from the results.
+// The results are flattened by one level.
+func FlatMap[S1 ~[]T1, S2 ~[]T2, T1, T2 any](a S1, mapper func(int, T1) S2) []T2 {
+	var ret []T2
+	for i, v := range a {
+		ret = append(ret, mapper(i, v)...)
+	}
+	return ret
+}
+
 // Flatten returns a slice of all elements from the slices in a.
 // It flattens a by one level.
 func Flatten[S ~[]T, T any](a []S) []T {

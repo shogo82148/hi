@@ -404,6 +404,44 @@ func TestFindLastIndex_Index(t *testing.T) {
 	}
 }
 
+func TestFlatMap(t *testing.T) {
+	for _, tt := range []struct {
+		input []int
+		want  []string
+	}{
+		{[]int{1, 2, 3}, []string{"b", "c", "c"}},
+		{[]int{1}, nil},
+		{[]int{}, nil},
+		{nil, nil},
+	} {
+		// The mapper returns a nil slice for the index 0.
+		got := FlatMap(tt.input, func(i, v int) []string {
+			var ret []string
+			for range i {
+				ret = append(ret, string(rune('a'+v-1)))
+			}
+			return ret
+		})
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("FlatMap(%v) = %v, want %v", tt.input, got, tt.want)
+		}
+		if (got == nil) != (tt.want == nil) {
+			t.Errorf("FlatMap(%v) = %#v, want %#v", tt.input, got, tt.want)
+		}
+	}
+}
+
+func TestFlatMap_ReuseBuffer(t *testing.T) {
+	buf := make([]int, 2)
+	got := FlatMap([]int{1, 2, 3}, func(_, v int) []int {
+		buf[0], buf[1] = v, v*10
+		return buf
+	})
+	if want := []int{1, 10, 2, 20, 3, 30}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
 func TestFlatten(t *testing.T) {
 	for _, tt := range []struct {
 		input [][]int

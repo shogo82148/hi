@@ -376,6 +376,16 @@ func FindLastIndex[T any](l *List[T], f func(index int, value T) bool) int {
 	return -1
 }
 
+// FlatMap returns a new list of all elements from the results of applying f to each element of l.
+// The results are flattened by one level. f must not return nil.
+func FlatMap[T, U any](l *List[T], f func(index int, value T) *List[U]) *List[U] {
+	var ret List[U]
+	for i, e := 0, l.Front(); e != nil; i, e = i+1, e.Next() {
+		ret.PushBackList(f(i, e.Value))
+	}
+	return &ret
+}
+
 // Flatten returns a new list of all elements from the lists in l.
 // It flattens l by one level.
 // The given lists are not modified. The lists in l must not be nil.
