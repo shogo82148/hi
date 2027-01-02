@@ -869,6 +869,18 @@ func ExampleInitial2() {
 	// 1: one
 }
 
+func ExampleIntersection() {
+	a := it.SliceValues([]int{3, 2, 1, 2})
+	b := it.SliceValues([]int{2, 3, 4})
+	for v := range it.Intersection(a, b) {
+		fmt.Println(v)
+	}
+
+	// Output:
+	// 3
+	// 2
+}
+
 func ExampleCount() {
 	fmt.Println(it.Count(it.Range(5), 3))
 	// Output:

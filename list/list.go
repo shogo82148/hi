@@ -434,6 +434,40 @@ func Initial[T any](l *List[T]) *List[T] {
 	return DropRight(l, 1)
 }
 
+// Intersection returns a new list of unique values that are included in all of the given lists.
+// The order of the values is determined by their first occurrences in the first list.
+// If no lists are given, it returns an empty list.
+// Values that are not equal to themselves, such as NaN, are never included.
+// The given lists are not modified. They must not be nil.
+func Intersection[T comparable](lists ...*List[T]) *List[T] {
+	var ret List[T]
+	if len(lists) == 0 {
+		return &ret
+	}
+	first, rest := lists[0], lists[1:]
+
+	// counts[v] is the number of lists in rest that contain v, as long as no list has missed it.
+	counts := make(map[T]int, first.Len())
+	for e := first.Front(); e != nil; e = e.Next() {
+		counts[e.Value] = 0
+	}
+	for i, l := range rest {
+		for e := l.Front(); e != nil; e = e.Next() {
+			if n, ok := counts[e.Value]; ok && n == i {
+				counts[e.Value] = i + 1
+			}
+		}
+	}
+
+	for e := first.Front(); e != nil; e = e.Next() {
+		if n, ok := counts[e.Value]; ok && n == len(rest) {
+			ret.PushBack(e.Value)
+			delete(counts, e.Value) // include each value only once.
+		}
+	}
+	return &ret
+}
+
 // Count counts the number of elements in the collection that compare equal to value.
 func Count[T comparable](l *List[T], value T) int {
 	var count int

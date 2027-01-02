@@ -592,3 +592,78 @@ func TestIndexOf_Infinite(t *testing.T) {
 		t.Errorf("consumed %d elements, want 4", consumed)
 	}
 }
+
+func TestIntersection(t *testing.T) {
+	nan := math.NaN()
+	for _, tt := range []struct {
+		inputs [][]float64
+		want   []float64
+	}{
+		{nil, nil},
+		{[][]float64{nil}, nil},
+		{[][]float64{{2, 1, 2, 3, 1}}, []float64{2, 1, 3}},
+		{[][]float64{{2, 1}, {2, 3}}, []float64{2}},
+		// The order is determined by the first input.
+		{[][]float64{{3, 1, 2}, {1, 2, 3}}, []float64{3, 1, 2}},
+		// Duplicates are removed.
+		{[][]float64{{1, 2, 1, 2}, {2, 2, 1, 1}}, []float64{1, 2}},
+		// Duplicates in one input don't make up for a lack in another.
+		{[][]float64{{1, 2}, {1, 1, 2}, {2}}, []float64{2}},
+		{[][]float64{{1, 2}, {2}, {1, 1, 2}}, []float64{2}},
+		{[][]float64{{1, 2, 3, 4}, {4, 3, 2}, {3, 4, 5}}, []float64{3, 4}},
+		{[][]float64{{1, 2}, {3, 4}}, nil},
+		{[][]float64{{1, 2}, {}}, nil},
+		{[][]float64{{}, {1, 2}}, nil},
+		{[][]float64{{1, 2}, nil, {1, 2}}, nil},
+		// NaN is not equal to itself.
+		{[][]float64{{nan, 1}}, []float64{1}},
+		{[][]float64{{nan, 1}, {nan, 1}}, []float64{1}},
+	} {
+		seqs := make([]iter.Seq[float64], len(tt.inputs))
+		for i, s := range tt.inputs {
+			seqs[i] = SliceValues(s)
+		}
+		seq := Intersection(seqs...)
+		// The iterator must be reusable.
+		for range 2 {
+			got := slices.Collect(seq)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Intersection(%v) = %v, want %v", tt.inputs, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestIntersection_Break(t *testing.T) {
+	for _, seqs := range [][]iter.Seq[int]{
+		{Cycle(Range(3))},
+		{Cycle(Range(3)), Range(3)},
+	} {
+		var got []int
+		for v := range Intersection(seqs...) {
+			got = append(got, v)
+			if len(got) == 2 {
+				break
+			}
+		}
+		want := []int{0, 1}
+		if !slices.Equal(got, want) {
+			t.Errorf("got %v, want %v", got, want)
+		}
+	}
+}
+
+func TestIntersection_Infinite(t *testing.T) {
+	// The first iterator is infinite, but the iteration stops once all the common values are found.
+	first := Cycle(SliceValues([]float64{0, 1, 2}))
+	got := slices.Collect(Intersection(first, SliceValues([]float64{2, 1, math.NaN()})))
+	want := []float64{1, 2}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+
+	// There are no common values, so the first iterator is not read.
+	if got := slices.Collect(Intersection(first, SliceValues([]float64(nil)))); len(got) != 0 {
+		t.Errorf("got %v, want empty", got)
+	}
+}

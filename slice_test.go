@@ -1,6 +1,7 @@
 package hi
 
 import (
+	"cmp"
 	"maps"
 	"math"
 	"slices"
@@ -556,6 +557,52 @@ func TestInitial(t *testing.T) {
 		_ = append(got, -1)
 		if !slices.Equal(tt.input, original) {
 			t.Errorf("input is modified: got %v, want %v", tt.input, original)
+		}
+	}
+}
+
+func TestIntersection(t *testing.T) {
+	nan := math.NaN()
+	for _, tt := range []struct {
+		inputs [][]float64
+		want   []float64
+	}{
+		{nil, nil},
+		{[][]float64{nil}, nil},
+		{[][]float64{{2, 1, 2, 3, 1}}, []float64{2, 1, 3}},
+		{[][]float64{{2, 1}, {2, 3}}, []float64{2}},
+		// The order is determined by the first input.
+		{[][]float64{{3, 1, 2}, {1, 2, 3}}, []float64{3, 1, 2}},
+		// Duplicates are removed.
+		{[][]float64{{1, 2, 1, 2}, {2, 2, 1, 1}}, []float64{1, 2}},
+		// Duplicates in one input don't make up for a lack in another.
+		{[][]float64{{1, 2}, {1, 1, 2}, {2}}, []float64{2}},
+		{[][]float64{{1, 2}, {2}, {1, 1, 2}}, []float64{2}},
+		{[][]float64{{1, 2, 3, 4}, {4, 3, 2}, {3, 4, 5}}, []float64{3, 4}},
+		{[][]float64{{1, 2}, {3, 4}}, nil},
+		{[][]float64{{1, 2}, {}}, nil},
+		{[][]float64{{}, {1, 2}}, nil},
+		{[][]float64{{1, 2}, nil, {1, 2}}, nil},
+		// NaN is not equal to itself.
+		{[][]float64{{nan, 1}}, []float64{1}},
+		{[][]float64{{nan, 1}, {nan, 1}}, []float64{1}},
+	} {
+		originals := make([][]float64, len(tt.inputs))
+		for i, s := range tt.inputs {
+			originals[i] = slices.Clone(s)
+		}
+		got := Intersection(tt.inputs...)
+		if got == nil || !slices.Equal(got, tt.want) {
+			t.Errorf("Intersection(%v) = %#v, want %v", tt.inputs, got, tt.want)
+		}
+		// The result must not share memory with the inputs.
+		for i := range got {
+			got[i] = -1
+		}
+		for i, s := range tt.inputs {
+			if !slices.EqualFunc(s, originals[i], func(a, b float64) bool { return cmp.Compare(a, b) == 0 }) {
+				t.Errorf("input %d is modified: got %v, want %v", i, s, originals[i])
+			}
 		}
 	}
 }

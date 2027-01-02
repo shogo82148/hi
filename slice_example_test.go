@@ -370,6 +370,12 @@ func ExampleInitial() {
 	// [1 2]
 }
 
+func ExampleIntersection() {
+	fmt.Println(hi.Intersection([]int{3, 2, 1, 2}, []int{2, 3, 4}))
+	// Output:
+	// [3 2]
+}
+
 func ExampleFromPairs() {
 	m := hi.FromPairs([]tuple.Tuple2[string, int]{
 		tuple.New2("one", 1),
